@@ -1,0 +1,28 @@
+@page
+@model Registration.Web.Pages.Questions.CreateModel
+@{
+    ViewData["Title"] = "Add question";
+}
+<h2>Add question</h2>
+<form method="post" class="col-md-6">
+    <input type="hidden" asp-for="Input.EventId" />
+    <div class="mb-3">
+        <label asp-for="Input.Text" class="form-label"></label>
+        <input asp-for="Input.Text" class="form-control" />
+        <span asp-validation-for="Input.Text" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.Type" class="form-label"></label>
+        <select asp-for="Input.Type" class="form-select" asp-items="Html.GetEnumSelectList<QuestionType>()"></select>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.Choices" class="form-label">Choices (comma-separated, for Choice)</label>
+        <input asp-for="Input.Choices" class="form-control" />
+    </div>
+    <div class="form-check mb-3">
+        <input asp-for="Input.IsRequired" class="form-check-input" />
+        <label asp-for="Input.IsRequired" class="form-check-label">Required</label>
+    </div>
+    <button type="submit" class="btn btn-primary">Save</button>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,11 @@
+@page "{id:int}"
+@model Registration.Web.Pages.Questions.DeleteModel
+@{
+    ViewData["Title"] = "Delete question";
+}
+<h2>Delete question</h2>
+<p>Delete <strong>@Model.Question!.Text</strong>?</p>
+<form method="post">
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a asp-page="Index" asp-route-eventId="@Model.Question.EventId" class="btn btn-link">Cancel</a>
+</form>

@@ -1,0 +1,27 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Home";
+}
+<h1>Events</h1>
+<div class="row">
+@foreach (var e in Model.Events)
+{
+    <div class="col-md-6 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">@e.Title</h5>
+                <p class="card-text">
+                    @e.StartDateTime.ToString("g") · @e.Location<br />
+                    Type: @e.Type · Capacity: @e.Capacity
+                </p>
+                <a class="btn btn-primary" asp-page="/Registrations/Create" asp-route-eventId="@e.Id">Register</a>
+                @if (User.IsInRole("Admin") || User.IsInRole("Organizer"))
+                {
+                    <a class="btn btn-outline-secondary" asp-page="/Events/Details" asp-route-id="@e.Id">Manage</a>
+                }
+            </div>
+        </div>
+    </div>
+}
+</div>

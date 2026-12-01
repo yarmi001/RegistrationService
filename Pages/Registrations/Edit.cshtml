@@ -1,0 +1,53 @@
+@page "{id:int}"
+@model Registration.Web.Pages.Registrations.EditModel
+@{
+    ViewData["Title"] = "Edit registration";
+}
+<h2>Edit registration</h2>
+<form method="post" class="col-md-6">
+    <input type="hidden" asp-for="Input.Id" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="Input.CategoryId" class="form-label">Category</label>
+        <select asp-for="Input.CategoryId" class="form-select" asp-items="Model.CategoryOptions"></select>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.FirstName" class="form-label"></label>
+        <input asp-for="Input.FirstName" class="form-control" />
+        <span asp-validation-for="Input.FirstName" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.LastName" class="form-label"></label>
+        <input asp-for="Input.LastName" class="form-control" />
+        <span asp-validation-for="Input.LastName" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.Email" class="form-label"></label>
+        <input asp-for="Input.Email" class="form-control" />
+        <span asp-validation-for="Input.Email" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.Phone" class="form-label"></label>
+        <input asp-for="Input.Phone" class="form-control" />
+        <span asp-validation-for="Input.Phone" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.Organization" class="form-label"></label>
+        <input asp-for="Input.Organization" class="form-control" />
+        <span asp-validation-for="Input.Organization" class="text-danger"></span>
+    </div>
+    @if (User.IsInRole("Admin") || User.IsInRole("Organizer"))
+    {
+        <div class="mb-3">
+            <label asp-for="Input.Status" class="form-label"></label>
+            <select asp-for="Input.Status" class="form-select" asp-items="Html.GetEnumSelectList<RegistrationStatus>()"></select>
+        </div>
+    }
+    else
+    {
+        <input type="hidden" asp-for="Input.Status" />
+    }
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a asp-page="Details" asp-route-id="@Model.Input.Id" class="btn btn-link">Cancel</a>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

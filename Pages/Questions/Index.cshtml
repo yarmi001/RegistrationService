@@ -1,0 +1,28 @@
+@page
+@model Registration.Web.Pages.Questions.IndexModel
+@{
+    ViewData["Title"] = "Questions";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Questions — @Model.EventTitle</h2>
+    <a class="btn btn-primary" asp-page="Create" asp-route-eventId="@Model.EventId">Add</a>
+</div>
+<table class="table">
+    <thead><tr><th>Text</th><th>Type</th><th>Required</th><th>Choices</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var q in Model.Questions)
+    {
+        <tr>
+            <td>@q.Text</td>
+            <td>@q.Type</td>
+            <td>@(q.IsRequired ? "Yes" : "No")</td>
+            <td>@q.Choices</td>
+            <td>
+                <a asp-page="Edit" asp-route-id="@q.Id">Edit</a> |
+                <a asp-page="Delete" asp-route-id="@q.Id">Delete</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+<a asp-page="/Events/Details" asp-route-id="@Model.EventId">Back to event</a>

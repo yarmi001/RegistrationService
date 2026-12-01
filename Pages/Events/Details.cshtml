@@ -1,0 +1,37 @@
+@page "{id:int}"
+@model Registration.Web.Pages.Events.DetailsModel
+@{
+    ViewData["Title"] = Model.Event!.Title;
+    var e = Model.Event!;
+}
+<h2>@e.Title</h2>
+<dl class="row">
+    <dt class="col-sm-3">Date</dt><dd class="col-sm-9">@e.StartDateTime.ToString("g")</dd>
+    <dt class="col-sm-3">Location</dt><dd class="col-sm-9">@e.Location</dd>
+    <dt class="col-sm-3">Type</dt><dd class="col-sm-9">@e.Type</dd>
+    <dt class="col-sm-3">Capacity</dt><dd class="col-sm-9">@e.Capacity</dd>
+    <dt class="col-sm-3">Edit deadline</dt><dd class="col-sm-9">@e.EditDeadline.ToString("g")</dd>
+</dl>
+<p>
+    <a class="btn btn-secondary" asp-page="Edit" asp-route-id="@e.Id">Edit</a>
+    <a class="btn btn-outline-primary" asp-page="/Categories/Index" asp-route-eventId="@e.Id">Categories</a>
+    <a class="btn btn-outline-primary" asp-page="/Questions/Index" asp-route-eventId="@e.Id">Questions</a>
+    <a class="btn btn-outline-primary" asp-page="/Registrations/Index" asp-route-eventId="@e.Id">Participants</a>
+    <a class="btn btn-outline-success" asp-page="/Registrations/Create" asp-route-eventId="@e.Id">Register</a>
+</p>
+
+<h4>Categories</h4>
+<ul>
+@foreach (var c in e.Categories)
+{
+    <li>@c.Name — limit @c.SeatLimit</li>
+}
+</ul>
+
+<h4>Questions</h4>
+<ul>
+@foreach (var q in e.Questions)
+{
+    <li>@q.Text (@q.Type)@(q.IsRequired ? " *" : "")</li>
+}
+</ul>

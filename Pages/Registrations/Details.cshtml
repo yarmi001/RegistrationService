@@ -1,0 +1,50 @@
+@page "{id:int}"
+@model Registration.Web.Pages.Registrations.DetailsModel
+@{
+    ViewData["Title"] = "Registration";
+    var r = Model.Item!;
+}
+<h2>@r.FirstName @r.LastName <code>@r.Code</code></h2>
+<dl class="row">
+    <dt class="col-sm-3">Event</dt><dd class="col-sm-9">@r.Event.Title</dd>
+    <dt class="col-sm-3">Category</dt><dd class="col-sm-9">@r.Category.Name</dd>
+    <dt class="col-sm-3">Email</dt><dd class="col-sm-9">@r.Email</dd>
+    <dt class="col-sm-3">Phone</dt><dd class="col-sm-9">@r.Phone</dd>
+    <dt class="col-sm-3">Organization</dt><dd class="col-sm-9">@r.Organization</dd>
+    <dt class="col-sm-3">Source</dt><dd class="col-sm-9">@r.Source</dd>
+    <dt class="col-sm-3">Status</dt><dd class="col-sm-9">@r.Status</dd>
+    <dt class="col-sm-3">Registered</dt><dd class="col-sm-9">@r.RegisteredAt.ToString("g")</dd>
+    <dt class="col-sm-3">Check-in</dt><dd class="col-sm-9">@(r.Attendance?.CheckedInAt?.ToString("g") ?? "—")</dd>
+</dl>
+
+@if (r.Answers.Any())
+{
+    <h4>Answers</h4>
+    <ul>
+    @foreach (var a in r.Answers)
+    {
+        <li>@a.EventQuestion.Text: @a.Value</li>
+    }
+    </ul>
+}
+
+@if (r.Changes.Any())
+{
+    <h4>Change history</h4>
+    <table class="table table-sm">
+        <thead><tr><th>When</th><th>Field</th><th>Old</th><th>New</th></tr></thead>
+        <tbody>
+        @foreach (var c in r.Changes.OrderByDescending(x => x.ChangedAt))
+        {
+            <tr>
+                <td>@c.ChangedAt.ToString("g")</td>
+                <td>@c.FieldName</td>
+                <td>@c.OldValue</td>
+                <td>@c.NewValue</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+
+<a class="btn btn-secondary" asp-page="Edit" asp-route-id="@r.Id">Edit</a>

@@ -1,0 +1,24 @@
+@page
+@model Registration.Web.Pages.Registrations.MyModel
+@{
+    ViewData["Title"] = "My registrations";
+}
+<h2>My registrations</h2>
+<table class="table">
+    <thead><tr><th>Code</th><th>Event</th><th>Category</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var r in Model.Items)
+    {
+        <tr>
+            <td><code>@r.Code</code></td>
+            <td>@r.Event.Title</td>
+            <td>@r.Category.Name</td>
+            <td>@r.Status</td>
+            <td>
+                <a asp-page="Details" asp-route-id="@r.Id">Details</a> |
+                <a asp-page="Edit" asp-route-id="@r.Id">Edit</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

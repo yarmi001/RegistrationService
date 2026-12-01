@@ -1,0 +1,22 @@
+@page "{id:int}"
+@model Registration.Web.Pages.Categories.EditModel
+@{
+    ViewData["Title"] = "Edit category";
+}
+<h2>Edit category</h2>
+<form method="post" class="col-md-4">
+    <input type="hidden" asp-for="Input.Id" />
+    <input type="hidden" asp-for="Input.EventId" />
+    <div class="mb-3">
+        <label asp-for="Input.Name" class="form-label"></label>
+        <input asp-for="Input.Name" class="form-control" />
+        <span asp-validation-for="Input.Name" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.SeatLimit" class="form-label"></label>
+        <input asp-for="Input.SeatLimit" class="form-control" />
+        <span asp-validation-for="Input.SeatLimit" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Save</button>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

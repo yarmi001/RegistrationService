@@ -1,0 +1,35 @@
+@page
+@model Registration.Web.Pages.Import.IndexModel
+@{
+    ViewData["Title"] = "Import";
+}
+<h2>Import participants (CSV)</h2>
+<p>Columns: FirstName, LastName, Email, Phone, Organization, Category, Source (optional)</p>
+<form method="post" enctype="multipart/form-data" class="col-md-6">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="mb-3">
+        <label class="form-label">Event</label>
+        <select asp-for="EventId" class="form-select" asp-items="Model.EventOptions"></select>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">CSV file</label>
+        <input asp-for="CsvFile" type="file" accept=".csv,text/csv" class="form-control" />
+    </div>
+    <button type="submit" class="btn btn-primary">Import</button>
+</form>
+@if (Model.Result is not null)
+{
+    <div class="alert alert-success mt-3">Imported: @Model.Result.SuccessCount</div>
+    @if (Model.Result.Errors.Any())
+    {
+        <div class="alert alert-warning">
+            <strong>Errors:</strong>
+            <ul>
+            @foreach (var e in Model.Result.Errors)
+            {
+                <li>@e</li>
+            }
+            </ul>
+        </div>
+    }
+}
