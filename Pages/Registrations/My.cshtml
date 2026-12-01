@@ -16,8 +16,14 @@
             <td>@r.Status</td>
             <td>
                 <a asp-page="Details" asp-route-id="@r.Id">Details</a> |
-                <a asp-page="Edit" asp-route-id="@r.Id">Edit</a>
+                <a asp-page="Edit" asp-route-id="@r.Id">Edit</a> |
+                <a asp-page="/Calendar/Download" asp-route-eventId="@r.EventId">.ics</a>
+                @if (r.Status == RegistrationStatus.PendingPayment && r.Payment is not null)
+                {
+                    <text> | </text><a asp-page="/Payments/Pay" asp-route-id="@r.Payment.Id">Pay</a>
+                }
             </td>
+
         </tr>
     }
     </tbody>

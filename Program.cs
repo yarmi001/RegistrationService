@@ -4,10 +4,14 @@ using Registration.Web.Data;
 using Registration.Web.Domain;
 using Registration.Web.Services;
 
+AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+
 
 builder.Services
     .AddIdentity<ApplicationUser, IdentityRole>(options =>
@@ -32,7 +36,14 @@ builder.Services.AddScoped<EventService>();
 builder.Services.AddScoped<RegistrationService>();
 builder.Services.AddScoped<ImportService>();
 builder.Services.AddScoped<ReportService>();
+builder.Services.AddScoped<IcsCalendarService>();
+builder.Services.AddScoped<NotificationDispatcher>();
 builder.Services.AddScoped<INotificationSender, LogNotificationSender>();
+builder.Services.AddScoped<ISmsSender, LogSmsSender>();
+builder.Services.AddScoped<IPushSender, LogPushSender>();
+builder.Services.AddScoped<ICalendarProvider, LogCalendarProvider>();
+builder.Services.AddScoped<IPaymentProvider, DemoPaymentProvider>();
+builder.Services.AddHostedService<ReminderWorker>();
 
 builder.Services.AddRazorPages(options =>
 {
@@ -47,8 +58,9 @@ builder.Services.AddRazorPages(options =>
     options.Conventions.AuthorizeFolder("/Attendance", "CheckIn");
     options.Conventions.AuthorizeFolder("/Reports", "ManageEvents");
     options.Conventions.AuthorizeFolder("/Import", "ManageEvents");
+    options.Conventions.AllowAnonymousToFolder("/Payments");
+    options.Conventions.AllowAnonymousToFolder("/Calendar");
 });
-
 
 builder.Services.AddAuthorization(options =>
 {

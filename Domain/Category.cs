@@ -12,7 +12,13 @@ public class Category
     [Range(0, int.MaxValue)]
     public int SeatLimit { get; set; }
 
+    public bool IsPaid { get; set; }
+
+    [Range(0, double.MaxValue)]
+    public decimal Price { get; set; }
+
     public int EventId { get; set; }
+
     public Event Event { get; set; } = null!;
 
     public ICollection<EventRegistration> Registrations { get; set; } = new List<EventRegistration>();

@@ -6,8 +6,17 @@ public enum RegistrationStatus
 {
     Confirmed,
     Cancelled,
-    Waitlist
+    Waitlist,
+    PendingPayment
 }
+
+public enum NotificationChannel
+{
+    Email,
+    Sms,
+    Push
+}
+
 
 public class EventRegistration
 {
@@ -38,6 +47,10 @@ public class EventRegistration
 
     public DateTime RegisteredAt { get; set; } = DateTime.UtcNow;
 
+    public DateTime? ReminderSentAt { get; set; }
+
+    public NotificationChannel PreferredChannel { get; set; } = NotificationChannel.Email;
+
     public int EventId { get; set; }
     public Event Event { get; set; } = null!;
 
@@ -48,6 +61,8 @@ public class EventRegistration
     public ApplicationUser? User { get; set; }
 
     public Attendance? Attendance { get; set; }
+    public Payment? Payment { get; set; }
     public ICollection<RegistrationAnswer> Answers { get; set; } = new List<RegistrationAnswer>();
     public ICollection<RegistrationChange> Changes { get; set; } = new List<RegistrationChange>();
 }
+

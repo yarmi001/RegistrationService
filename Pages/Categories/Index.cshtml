@@ -8,13 +8,16 @@
     <a class="btn btn-primary" asp-page="Create" asp-route-eventId="@Model.EventId">Add</a>
 </div>
 <table class="table">
-    <thead><tr><th>Name</th><th>Seat limit</th><th></th></tr></thead>
+    <thead><tr><th>Name</th><th>Seat limit</th><th>Paid</th><th>Price</th><th></th></tr></thead>
     <tbody>
     @foreach (var c in Model.Categories)
     {
         <tr>
             <td>@c.Name</td>
             <td>@c.SeatLimit</td>
+            <td>@(c.IsPaid ? "Yes" : "No")</td>
+            <td>@(c.IsPaid ? c.Price.ToString("0.00") : "—")</td>
+
             <td>
                 <a asp-page="Edit" asp-route-id="@c.Id">Edit</a> |
                 <a asp-page="Delete" asp-route-id="@c.Id">Delete</a>

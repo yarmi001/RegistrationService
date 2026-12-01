@@ -18,13 +18,14 @@
     <a class="btn btn-outline-primary" asp-page="/Questions/Index" asp-route-eventId="@e.Id">Questions</a>
     <a class="btn btn-outline-primary" asp-page="/Registrations/Index" asp-route-eventId="@e.Id">Participants</a>
     <a class="btn btn-outline-success" asp-page="/Registrations/Create" asp-route-eventId="@e.Id">Register</a>
+    <a class="btn btn-outline-dark" asp-page="/Calendar/Download" asp-route-eventId="@e.Id">Add to calendar (.ics)</a>
 </p>
 
 <h4>Categories</h4>
 <ul>
 @foreach (var c in e.Categories)
 {
-    <li>@c.Name — limit @c.SeatLimit</li>
+    <li>@c.Name — limit @c.SeatLimit@(c.IsPaid ? $" — paid {c.Price:0.00}" : "")</li>
 }
 </ul>
 

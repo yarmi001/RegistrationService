@@ -16,6 +16,16 @@
         <input asp-for="Input.SeatLimit" class="form-control" />
         <span asp-validation-for="Input.SeatLimit" class="text-danger"></span>
     </div>
+    <div class="form-check mb-3">
+        <input asp-for="Input.IsPaid" class="form-check-input" />
+        <label asp-for="Input.IsPaid" class="form-check-label">Paid category</label>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.Price" class="form-label"></label>
+        <input asp-for="Input.Price" class="form-control" />
+        <span asp-validation-for="Input.Price" class="text-danger"></span>
+    </div>
     <button type="submit" class="btn btn-primary">Save</button>
+
 </form>
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

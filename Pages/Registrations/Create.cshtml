@@ -41,7 +41,12 @@
         <label asp-for="Input.Source" class="form-label"></label>
         <input asp-for="Input.Source" class="form-control" />
     </div>
+    <div class="mb-3">
+        <label asp-for="Input.PreferredChannel" class="form-label">Notification channel</label>
+        <select asp-for="Input.PreferredChannel" class="form-select" asp-items="Html.GetEnumSelectList<NotificationChannel>()"></select>
+    </div>
     @foreach (var q in Model.Questions)
+
     {
         <div class="mb-3">
             <label class="form-label">@q.Text @(q.IsRequired ? "*" : "")</label>

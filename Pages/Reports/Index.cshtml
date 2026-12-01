@@ -34,8 +34,46 @@
             </ul>
         </div>
     </div>
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <h4>Registrations by day</h4>
+            <canvas id="chartByDay" height="200"></canvas>
+        </div>
+        <div class="col-md-6">
+            <h4>By category (chart)</h4>
+            <canvas id="chartByCategory" height="200"></canvas>
+        </div>
+    </div>
     <p class="mt-3">
         <a class="btn btn-outline-primary" asp-page-handler="Export" asp-route-eventId="@Model.EventId">Export CSV</a>
+        <a class="btn btn-outline-success" asp-page-handler="ExportExcel" asp-route-eventId="@Model.EventId">Export Excel</a>
+        <a class="btn btn-outline-danger" asp-page-handler="ExportPdf" asp-route-eventId="@Model.EventId">Export PDF</a>
         <a class="btn btn-outline-secondary" asp-page="Badges" asp-route-eventId="@Model.EventId">Print badges</a>
     </p>
+}
+@section Scripts {
+@if (Model.EventId.HasValue)
+{
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        fetch('/reports/chart-data?eventId=@Model.EventId')
+            .then(r => r.json())
+            .then(data => {
+                new Chart(document.getElementById('chartByDay'), {
+                    type: 'line',
+                    data: {
+                        labels: data.byDay.map(x => x.date),
+                        datasets: [{ label: 'Registrations', data: data.byDay.map(x => x.count), borderColor: '#0d6efd', tension: 0.2 }]
+                    }
+                });
+                new Chart(document.getElementById('chartByCategory'), {
+                    type: 'pie',
+                    data: {
+                        labels: data.byCategory.map(x => x.name),
+                        datasets: [{ data: data.byCategory.map(x => x.count), backgroundColor: ['#0d6efd','#198754','#ffc107','#dc3545','#6f42c1','#20c997'] }]
+                    }
+                });
+            });
+    </script>
+}
 }

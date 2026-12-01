@@ -13,11 +13,21 @@
     <dt class="col-sm-3">Organization</dt><dd class="col-sm-9">@r.Organization</dd>
     <dt class="col-sm-3">Source</dt><dd class="col-sm-9">@r.Source</dd>
     <dt class="col-sm-3">Status</dt><dd class="col-sm-9">@r.Status</dd>
+    <dt class="col-sm-3">Channel</dt><dd class="col-sm-9">@r.PreferredChannel</dd>
     <dt class="col-sm-3">Registered</dt><dd class="col-sm-9">@r.RegisteredAt.ToString("g")</dd>
     <dt class="col-sm-3">Check-in</dt><dd class="col-sm-9">@(r.Attendance?.CheckedInAt?.ToString("g") ?? "—")</dd>
 </dl>
+<p>
+    <a class="btn btn-secondary" asp-page="Edit" asp-route-id="@r.Id">Edit</a>
+    <a class="btn btn-outline-dark" asp-page="/Calendar/Download" asp-route-eventId="@r.EventId">Add to calendar (.ics)</a>
+    @if (r.Payment is not null)
+    {
+        <a class="btn btn-outline-success" asp-page="/Payments/Pay" asp-route-id="@r.Payment.Id">Payment</a>
+    }
+</p>
 
 @if (r.Answers.Any())
+
 {
     <h4>Answers</h4>
     <ul>
@@ -47,4 +57,3 @@
     </table>
 }
 
-<a class="btn btn-secondary" asp-page="Edit" asp-route-id="@r.Id">Edit</a>

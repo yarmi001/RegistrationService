@@ -1,11 +1,12 @@
 # Registration.Web
 
-Регистрация участников мероприятий (.NET 8, Razor Pages, EF Core + SQLite, ASP.NET Core Identity).
+Регистрация участников мероприятий (.NET 8, Razor Pages, EF Core + PostgreSQL, ASP.NET Core Identity).
 
 ## Требования
 
 - .NET SDK 8
 - ASP.NET Core Runtime 8
+- Docker / Docker Compose
 
 ### Arch / CachyOS (системно)
 
@@ -22,44 +23,61 @@ export DOTNET_ROOT=$HOME/.dotnet
 export PATH="$HOME/.dotnet:$HOME/.dotnet/tools:$PATH"
 ```
 
-Добавьте `export` в `~/.zshrc` / `~/.bashrc`, если системный `/usr/bin/dotnet` без ASP.NET Runtime.
+## Запуск БД
 
-## Запуск
+```bash
+cp .env.example .env   # задайте DB_PASSWORD
+docker compose up -d db
+docker compose down      # остановка
+```
+
+Данные хранятся в томе `pgdata` (удалить: `docker compose down -v`).
+
+## Запуск приложения
 
 ```bash
 cd Registration.Web
-dotnet ef database update   # при первом запуске не обязательно: Seed сам делает Migrate
+dotnet ef database update
 dotnet run
 ```
 
-Администратор по умолчанию: `admin@local` / `Admin123!`  
-(пароль задаётся в `appsettings.json` → `Seed:AdminPassword`).
+Для Development пароль БД задан в `appsettings.Development.json`; иначе используйте `ConnectionStrings__DefaultConnection` (в `appsettings.json` плейсхолдер `${DB_PASSWORD}` .NET сам не подставляет).
 
-## Возможности (этап 1)
+Администратор: `admin@local` / `Admin123!`
 
-- CRUD мероприятий, категорий участников и доп. вопросов формы
-- Регистрация с валидацией, лимитами категории/вместимости, 8-символьным кодом
-- Письмо-подтверждение через `INotificationSender` (пишет в лог)
-- Роли: Admin, Organizer, Volunteer, Participant
-- Список участников с фильтрами, отметка присутствия, история изменений
-- Отчёты по категориям и источникам, экспорт CSV, печать бейджей
-- Импорт участников из CSV
-- Seed: admin + тестовое мероприятие с двумя категориями
+## Этап 1
 
-## Решения по неоднозначностям
+- CRUD мероприятий, категорий, доп. вопросов
+- Регистрация с лимитами, кодом, письмом в лог
+- Роли Admin / Organizer / Volunteer / Participant
+- Фильтры участников, check-in, история изменений
+- Отчёты CSV, бейджи, импорт CSV, seed
 
-- Сущность названа `EventRegistration`, чтобы не конфликтовать с корневым namespace `Registration.Web`.
-- Алфавит кода участника (Base32 без похожих символов): `ABCDEFGHJKLMNPQRSTUVWXYZ23456789`.
-- Публичная регистрация без входа; при входе регистрация привязывается к пользователю.
-- `Registrations/Details` доступна анонимно (подтверждение после регистрации); для Participant чужие записи запрещены в коде страницы.
+## Этап 2 (реализовано)
 
-## Точки расширения (этап 2, не реализовано)
+- `ReminderWorker` — напоминания за N дней (`Reminders:DaysBefore`, по умолчанию 3)
+- Уведомления участникам при смене даты/места мероприятия (+ `RegistrationChange` «Event (system)»)
+- Скачивание `.ics`, заглушка `ICalendarProvider` (лог)
+- Каналы email/sms/push через `NotificationDispatcher` + заглушки SMS/Push
+- Экспорт Excel (ClosedXML) и PDF (QuestPDF), графики Chart.js на `/Reports`
+- Демо-оплата: платные категории → `PendingPayment` → `/Payments/Pay/{id}` → Confirmed
 
-- `IReminderService` — напоминания по расписанию (BackgroundService)
-- `ISmsSender` — SMS-уведомления
-- `IPushSender` — push-уведомления
-- хуки уведомлений об изменениях в `RegistrationService.UpdateAsync`
-- `IDocumentExporter` — PDF / Excel
-- `IAnalyticsProvider` — графики и дашборды
-- `IPaymentGateway` — платежи
-- `ICalendarSync` — Google Calendar / Outlook
+## Демо-оплата
+
+1. Сделайте категорию платной (IsPaid + Price).
+2. Зарегистрируйтесь в неё — редирект на `/Payments/Pay/{id}`.
+3. Нажмите «Оплатить (демо)». Реальных денег нет.
+4. Admin/Organizer может сделать Refund на той же странице.
+
+## Решения
+
+- Сущность `EventRegistration` — избежание конфликта с namespace `Registration.Web`.
+- Код участника: алфавит `ABCDEFGHJKLMNPQRSTUVWXYZ23456789`.
+- Места категории считают `Confirmed` и `PendingPayment`.
+- Длительность события в `.ics` по умолчанию 2 часа.
+- QuestPDF: Community license в `ReportService`.
+- PostgreSQL через Docker; включён `Npgsql.EnableLegacyTimestampBehavior` для DateTime из форм.
+
+## Этап 3 — только интерфейсы/заглушки
+
+Реальные SMTP, SMS, push, OAuth Google/Outlook, платёжные шлюзы — не реализованы.

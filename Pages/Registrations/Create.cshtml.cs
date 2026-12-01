@@ -44,7 +44,10 @@ public class CreateModel(EventService events, RegistrationService registrations)
 
         [MaxLength(100)]
         public string Source { get; set; } = "Web";
+
+        public NotificationChannel PreferredChannel { get; set; } = NotificationChannel.Email;
     }
+
 
     public async Task<IActionResult> OnGetAsync(int eventId)
     {
@@ -75,20 +78,28 @@ public class CreateModel(EventService events, RegistrationService registrations)
             Phone = Input.Phone,
             Organization = Input.Organization,
             CategoryId = Input.CategoryId,
-            Source = string.IsNullOrWhiteSpace(Input.Source) ? "Web" : Input.Source
+            Source = string.IsNullOrWhiteSpace(Input.Source) ? "Web" : Input.Source,
+            PreferredChannel = Input.PreferredChannel
         };
 
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        var (created, error) = await registrations.RegisterAsync(reg, Answers, userId);
+        var (created, payment, error) = await registrations.RegisterAsync(reg, Answers, userId);
         if (error is not null)
         {
             ModelState.AddModelError(string.Empty, error);
             return Page();
         }
 
+        if (payment is not null)
+        {
+            TempData["Message"] = $"Registration created. Complete demo payment. Code: {created!.Code}";
+            return RedirectToPage("/Payments/Pay", new { id = payment.Id });
+        }
+
         TempData["Message"] = $"Registered. Your code: {created!.Code}";
         return RedirectToPage("Details", new { id = created.Id });
     }
+
 
     private async Task LoadAsync(int eventId)
     {

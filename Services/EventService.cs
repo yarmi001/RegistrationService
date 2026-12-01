@@ -4,7 +4,7 @@ using Registration.Web.Domain;
 
 namespace Registration.Web.Services;
 
-public class EventService(AppDbContext db)
+public class EventService(AppDbContext db, RegistrationService registrations)
 {
     public Task<List<Event>> GetAllAsync() =>
         db.Events.OrderByDescending(e => e.StartDateTime).ToListAsync();
@@ -24,8 +24,24 @@ public class EventService(AppDbContext db)
 
     public async Task UpdateAsync(Event ev)
     {
+        var original = await db.Events.AsNoTracking().FirstOrDefaultAsync(e => e.Id == ev.Id);
+        if (original is null) return;
+
+        var dateChanged = original.StartDateTime != ev.StartDateTime;
+        var locChanged = original.Location != ev.Location;
+
         db.Events.Update(ev);
         await db.SaveChangesAsync();
+
+        if (dateChanged || locChanged)
+        {
+            var parts = new List<string>();
+            if (dateChanged)
+                parts.Add($"start {original.StartDateTime:u} → {ev.StartDateTime:u}");
+            if (locChanged)
+                parts.Add($"location '{original.Location}' → '{ev.Location}'");
+            await registrations.NotifyAllAsync(ev.Id, string.Join("; ", parts));
+        }
     }
 
     public async Task DeleteAsync(int id)

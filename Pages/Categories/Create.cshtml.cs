@@ -20,7 +20,13 @@ public class CreateModel(EventService events) : PageModel
 
         [Range(0, int.MaxValue)]
         public int SeatLimit { get; set; }
+
+        public bool IsPaid { get; set; }
+
+        [Range(0, double.MaxValue)]
+        public decimal Price { get; set; }
     }
+
 
     public IActionResult OnGet(int eventId)
     {
@@ -35,8 +41,11 @@ public class CreateModel(EventService events) : PageModel
         {
             EventId = Input.EventId,
             Name = Input.Name,
-            SeatLimit = Input.SeatLimit
+            SeatLimit = Input.SeatLimit,
+            IsPaid = Input.IsPaid,
+            Price = Input.Price
         });
+
         return RedirectToPage("Index", new { eventId = Input.EventId });
     }
 }

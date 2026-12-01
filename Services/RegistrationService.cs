@@ -6,9 +6,15 @@ using Registration.Web.Domain;
 
 namespace Registration.Web.Services;
 
-public class RegistrationService(AppDbContext db, INotificationSender notifier)
+public class RegistrationService(
+    AppDbContext db,
+    NotificationDispatcher dispatcher,
+    IPaymentProvider payments)
 {
     private const string Alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+    private static readonly RegistrationStatus[] ActiveSeats =
+        [RegistrationStatus.Confirmed, RegistrationStatus.PendingPayment];
 
     public static string GenerateCode()
     {
@@ -19,24 +25,24 @@ public class RegistrationService(AppDbContext db, INotificationSender notifier)
         return sb.ToString();
     }
 
-    public async Task<(EventRegistration? Reg, string? Error)> RegisterAsync(
+    public async Task<(EventRegistration? Reg, Payment? Payment, string? Error)> RegisterAsync(
         EventRegistration reg, Dictionary<int, string?> answers, string? userId)
     {
         var category = await db.Categories
             .Include(c => c.Event)
             .FirstOrDefaultAsync(c => c.Id == reg.CategoryId);
         if (category is null)
-            return (null, "Category not found.");
+            return (null, null, "Category not found.");
 
         var taken = await db.Registrations.CountAsync(r =>
-            r.CategoryId == reg.CategoryId && r.Status == RegistrationStatus.Confirmed);
+            r.CategoryId == reg.CategoryId && ActiveSeats.Contains(r.Status));
         if (taken >= category.SeatLimit)
-            return (null, "Category seat limit reached.");
+            return (null, null, "Category seat limit reached.");
 
         var total = await db.Registrations.CountAsync(r =>
-            r.EventId == category.EventId && r.Status == RegistrationStatus.Confirmed);
+            r.EventId == category.EventId && ActiveSeats.Contains(r.Status));
         if (total >= category.Event.Capacity)
-            return (null, "Event capacity reached.");
+            return (null, null, "Event capacity reached.");
 
         string code;
         do { code = GenerateCode(); }
@@ -46,7 +52,7 @@ public class RegistrationService(AppDbContext db, INotificationSender notifier)
         reg.EventId = category.EventId;
         reg.UserId = userId;
         reg.RegisteredAt = DateTime.UtcNow;
-        reg.Status = RegistrationStatus.Confirmed;
+        reg.Status = category.IsPaid ? RegistrationStatus.PendingPayment : RegistrationStatus.Confirmed;
         reg.Source ??= "Web";
 
         foreach (var (qId, value) in answers)
@@ -61,10 +67,52 @@ public class RegistrationService(AppDbContext db, INotificationSender notifier)
         db.Registrations.Add(reg);
         await db.SaveChangesAsync();
 
-        await notifier.SendAsync(reg.Email, "Registration confirmed",
-            $"Hello {reg.FirstName}, your code is {reg.Code} for event '{category.Event.Title}'.");
+        Payment? payment = null;
+        if (category.IsPaid)
+        {
+            payment = await payments.CreatePaymentAsync(reg, category.Price);
+        }
+        else
+        {
+            await dispatcher.SendAsync(reg, "Registration confirmed",
+                $"Hello {reg.FirstName}, your code is {reg.Code} for event '{category.Event.Title}'.");
+        }
 
-        return (reg, null);
+        return (reg, payment, null);
+    }
+
+    public async Task NotifyAllAsync(int eventId, string changeText)
+    {
+        var regs = await db.Registrations
+            .Include(r => r.Event)
+            .Where(r => r.EventId == eventId &&
+                        (r.Status == RegistrationStatus.Confirmed ||
+                         r.Status == RegistrationStatus.PendingPayment))
+            .ToListAsync();
+
+        foreach (var reg in regs)
+        {
+            await dispatcher.SendAsync(reg, "Event updated",
+                $"Event '{reg.Event.Title}' changed: {changeText}");
+            reg.Changes.Add(new RegistrationChange
+            {
+                FieldName = "Event (system)",
+                OldValue = null,
+                NewValue = changeText,
+                ChangedByUserId = null,
+                ChangedAt = DateTime.UtcNow
+            });
+        }
+
+        await db.SaveChangesAsync();
+    }
+
+    public async Task ConfirmAfterPaymentAsync(EventRegistration reg)
+    {
+        reg.Status = RegistrationStatus.Confirmed;
+        await db.SaveChangesAsync();
+        await dispatcher.SendAsync(reg, "Registration confirmed",
+            $"Hello {reg.FirstName}, payment received. Your code is {reg.Code} for event '{reg.Event.Title}'.");
     }
 
     public Task<EventRegistration?> GetByIdAsync(int id) =>
@@ -74,6 +122,7 @@ public class RegistrationService(AppDbContext db, INotificationSender notifier)
             .Include(r => r.Answers).ThenInclude(a => a.EventQuestion)
             .Include(r => r.Attendance)
             .Include(r => r.Changes)
+            .Include(r => r.Payment)
             .FirstOrDefaultAsync(r => r.Id == id);
 
     public Task<EventRegistration?> FindByCodeOrEmailAsync(string query) =>
@@ -105,6 +154,7 @@ public class RegistrationService(AppDbContext db, INotificationSender notifier)
         db.Registrations
             .Include(r => r.Event)
             .Include(r => r.Category)
+            .Include(r => r.Payment)
             .Where(r => r.UserId == userId)
             .OrderByDescending(r => r.RegisteredAt)
             .ToListAsync();
@@ -123,6 +173,7 @@ public class RegistrationService(AppDbContext db, INotificationSender notifier)
         Track(existing, "Phone", existing.Phone, updated.Phone, changedByUserId);
         Track(existing, "Organization", existing.Organization, updated.Organization, changedByUserId);
         Track(existing, "Status", existing.Status.ToString(), updated.Status.ToString(), changedByUserId);
+        Track(existing, "PreferredChannel", existing.PreferredChannel.ToString(), updated.PreferredChannel.ToString(), changedByUserId);
 
         if (existing.CategoryId != updated.CategoryId)
         {
@@ -130,7 +181,7 @@ public class RegistrationService(AppDbContext db, INotificationSender notifier)
             if (cat is null) return (false, "Category not found.");
             var taken = await db.Registrations.CountAsync(r =>
                 r.CategoryId == updated.CategoryId &&
-                r.Status == RegistrationStatus.Confirmed &&
+                ActiveSeats.Contains(r.Status) &&
                 r.Id != existing.Id);
             if (taken >= cat.SeatLimit)
                 return (false, "Category seat limit reached.");
@@ -144,6 +195,7 @@ public class RegistrationService(AppDbContext db, INotificationSender notifier)
         existing.Phone = updated.Phone;
         existing.Organization = updated.Organization;
         existing.Status = updated.Status;
+        existing.PreferredChannel = updated.PreferredChannel;
 
         await db.SaveChangesAsync();
         return (true, null);

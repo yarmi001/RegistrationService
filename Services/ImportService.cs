@@ -76,11 +76,12 @@ public class ImportService(AppDbContext db, RegistrationService registrations)
                     Source = string.IsNullOrWhiteSpace(row.Source) ? "CSV" : row.Source
                 };
 
-                var (created, error) = await registrations.RegisterAsync(reg, new Dictionary<int, string?>(), userId);
+                var (_, _, error) = await registrations.RegisterAsync(reg, new Dictionary<int, string?>(), userId);
                 if (error is not null)
                     result.Errors.Add($"Line {line}: {error}");
                 else
                     result.SuccessCount++;
+
             }
             catch (Exception ex)
             {

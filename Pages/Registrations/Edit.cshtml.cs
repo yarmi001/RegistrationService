@@ -39,7 +39,10 @@ public class EditModel(RegistrationService registrations, EventService events) :
         public string Organization { get; set; } = string.Empty;
 
         public RegistrationStatus Status { get; set; }
+
+        public NotificationChannel PreferredChannel { get; set; }
     }
+
 
     public async Task<IActionResult> OnGetAsync(int id)
     {
@@ -56,8 +59,10 @@ public class EditModel(RegistrationService registrations, EventService events) :
             Email = Item.Email,
             Phone = Item.Phone,
             Organization = Item.Organization,
-            Status = Item.Status
+            Status = Item.Status,
+            PreferredChannel = Item.PreferredChannel
         };
+
         var cats = await events.GetCategoriesAsync(Item.EventId);
         CategoryOptions = new SelectList(cats, "Id", "Name", Item.CategoryId);
         return Page();
@@ -85,8 +90,10 @@ public class EditModel(RegistrationService registrations, EventService events) :
             Phone = Input.Phone,
             Organization = Input.Organization,
             CategoryId = Input.CategoryId,
-            Status = Input.Status
+            Status = Input.Status,
+            PreferredChannel = Input.PreferredChannel
         };
+
 
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         var (ok, error) = await registrations.UpdateAsync(Item, updated, userId);

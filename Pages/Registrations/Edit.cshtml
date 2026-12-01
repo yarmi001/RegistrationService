@@ -47,7 +47,12 @@
     {
         <input type="hidden" asp-for="Input.Status" />
     }
+    <div class="mb-3">
+        <label asp-for="Input.PreferredChannel" class="form-label">Notification channel</label>
+        <select asp-for="Input.PreferredChannel" class="form-select" asp-items="Html.GetEnumSelectList<NotificationChannel>()"></select>
+    </div>
     <button type="submit" class="btn btn-primary">Save</button>
+
     <a asp-page="Details" asp-route-id="@Model.Input.Id" class="btn btn-link">Cancel</a>
 </form>
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

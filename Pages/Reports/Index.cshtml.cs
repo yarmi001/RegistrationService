@@ -31,4 +31,17 @@ public class IndexModel(EventService events, ReportService reports) : PageModel
         var bytes = await reports.ExportCsvAsync(eventId);
         return File(bytes, "text/csv", $"registrations-{eventId}.csv");
     }
+
+    public async Task<IActionResult> OnGetExportExcelAsync(int eventId)
+    {
+        var bytes = await reports.ExportExcelAsync(eventId);
+        return File(bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            $"registrations-{eventId}.xlsx");
+    }
+
+    public async Task<IActionResult> OnGetExportPdfAsync(int eventId)
+    {
+        var bytes = await reports.ExportPdfAsync(eventId);
+        return File(bytes, "application/pdf", $"registrations-{eventId}.pdf");
+    }
 }
