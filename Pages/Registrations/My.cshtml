@@ -1,30 +1,55 @@
 @page
 @model Registration.Web.Pages.Registrations.MyModel
 @{
-    ViewData["Title"] = "My registrations";
-}
-<h2>My registrations</h2>
-<table class="table">
-    <thead><tr><th>Code</th><th>Event</th><th>Category</th><th>Status</th><th></th></tr></thead>
-    <tbody>
-    @foreach (var r in Model.Items)
+    ViewData["Title"] = "Мои записи";
+    string StatusRu(RegistrationStatus s) => s switch
     {
-        <tr>
-            <td><code>@r.Code</code></td>
-            <td>@r.Event.Title</td>
-            <td>@r.Category.Name</td>
-            <td>@r.Status</td>
-            <td>
-                <a asp-page="Details" asp-route-id="@r.Id">Details</a> |
-                <a asp-page="Edit" asp-route-id="@r.Id">Edit</a> |
-                <a asp-page="/Calendar/Download" asp-route-eventId="@r.EventId">.ics</a>
-                @if (r.Status == RegistrationStatus.PendingPayment && r.Payment is not null)
-                {
-                    <text> | </text><a asp-page="/Payments/Pay" asp-route-id="@r.Payment.Id">Pay</a>
-                }
-            </td>
-
-        </tr>
-    }
-    </tbody>
-</table>
+        RegistrationStatus.Confirmed => "Подтверждена",
+        RegistrationStatus.Cancelled => "Отменена",
+        RegistrationStatus.Waitlist => "Лист ожидания",
+        RegistrationStatus.PendingPayment => "Ожидает оплаты",
+        _ => s.ToString()
+    };
+}
+<div class="page-hero">
+    <h1>Мои регистрации</h1>
+    <p class="lead">Ваши записи на мероприятия и ссылки на оплату.</p>
+</div>
+<div class="table-responsive table-modern">
+    <table class="table table-hover mb-0">
+        <thead>
+            <tr>
+                <th>Код</th>
+                <th>Мероприятие</th>
+                <th>Категория</th>
+                <th>Статус</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var r in Model.Items)
+        {
+            <tr>
+                <td><code class="ticket">@r.Code</code></td>
+                <td>@r.Event.Title</td>
+                <td>@r.Category.Name</td>
+                <td>@StatusRu(r.Status)</td>
+                <td class="text-nowrap">
+                    <a asp-page="Details" asp-route-id="@r.Id">Карточка</a> |
+                    <a asp-page="Edit" asp-route-id="@r.Id">Изменить</a> |
+                    <a asp-page="/Calendar/Download" asp-route-eventId="@r.EventId">Календарь</a>
+                    @if (r.Status == RegistrationStatus.PendingPayment && r.Payment is not null)
+                    {
+                        <text> | </text>
+                        <a class="fw-semibold text-success" asp-page="/Payments/Pay" asp-route-id="@r.Payment.Id">Оплатить</a>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+@if (!Model.Items.Any())
+{
+    <p class="text-secondary mt-3">Пока нет регистраций.</p>
+}

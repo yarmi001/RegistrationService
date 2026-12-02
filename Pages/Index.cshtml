@@ -1,27 +1,59 @@
 @page
 @model IndexModel
 @{
-    ViewData["Title"] = "Home";
+    ViewData["Title"] = "Главная";
 }
-<h1>Events</h1>
-<div class="row">
+<div class="page-hero d-flex flex-wrap justify-content-between align-items-start gap-3">
+    <div>
+        <h1>Мероприятия</h1>
+        <p class="lead">Выберите событие и зарегистрируйтесь. Для VIP доступна демо-оплата.</p>
+    </div>
+    <div class="stat-pill">Демо · без реальных платежей</div>
+</div>
+<div class="row g-4">
 @foreach (var e in Model.Events)
 {
-    <div class="col-md-6 mb-3">
-        <div class="card">
-            <div class="card-body">
-                <h5 class="card-title">@e.Title</h5>
-                <p class="card-text">
-                    @e.StartDateTime.ToString("g") · @e.Location<br />
-                    Type: @e.Type · Capacity: @e.Capacity
+    <div class="col-md-6">
+        <div class="card card-soft h-100">
+            <div class="card-body d-flex flex-column">
+                <h5 class="card-title mb-2">@e.Title</h5>
+                <p class="text-secondary mb-3">
+                    @e.StartDateTime.ToLocalTime().ToString("g") · @e.Location<br />
+                    @e.Type · вместимость @e.Capacity
                 </p>
-                <a class="btn btn-primary" asp-page="/Registrations/Create" asp-route-eventId="@e.Id">Register</a>
-                @if (User.IsInRole("Admin") || User.IsInRole("Organizer"))
+                @if (e.Categories.Any())
                 {
-                    <a class="btn btn-outline-secondary" asp-page="/Events/Details" asp-route-id="@e.Id">Manage</a>
+                    <div class="mb-3 d-flex flex-wrap gap-2">
+                    @foreach (var c in e.Categories.OrderBy(x => x.Name))
+                    {
+                        if (c.IsPaid)
+                        {
+                            <span class="badge text-bg-light border">@c.Name</span>
+                            <span class="badge badge-price">Платно · @c.Price.ToString("0.00") ₽</span>
+                        }
+                        else
+                        {
+                            <span class="badge text-bg-light border">@c.Name</span>
+                            <span class="badge text-bg-success">Бесплатно</span>
+                        }
+                    }
+                    </div>
                 }
+                <div class="mt-auto d-flex flex-wrap gap-2">
+                    <a class="btn btn-brand" asp-page="/Registrations/Create" asp-route-eventId="@e.Id">Зарегистрироваться</a>
+                    @if (User.IsInRole("Admin") || User.IsInRole("Organizer"))
+                    {
+                        <a class="btn btn-outline-secondary" asp-page="/Events/Details" asp-route-id="@e.Id">Управление</a>
+                    }
+                </div>
             </div>
         </div>
+    </div>
+}
+@if (!Model.Events.Any())
+{
+    <div class="col-12">
+        <div class="card-soft p-4 text-secondary">Пока нет мероприятий.</div>
     </div>
 }
 </div>

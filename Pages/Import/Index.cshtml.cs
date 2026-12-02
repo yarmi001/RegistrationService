@@ -28,7 +28,7 @@ public class IndexModel(EventService events, ImportService import) : PageModel
         EventOptions = new SelectList(await events.GetAllAsync(), "Id", "Title", EventId);
         if (CsvFile is null || CsvFile.Length == 0)
         {
-            ModelState.AddModelError(string.Empty, "Choose a CSV file.");
+            ModelState.AddModelError(string.Empty, "Выберите CSV-файл.");
             return Page();
         }
 

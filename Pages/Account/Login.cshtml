@@ -1,25 +1,28 @@
 @page
 @model Registration.Web.Pages.Account.LoginModel
 @{
-    ViewData["Title"] = "Login";
+    ViewData["Title"] = "Вход";
 }
-<h2>Login</h2>
-<form method="post" class="col-md-4">
+<div class="page-hero">
+    <h2>Вход</h2>
+    <p class="lead">Войдите в аккаунт, чтобы управлять регистрациями.</p>
+</div>
+<form method="post" class="form-panel col-md-5 col-lg-4">
     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
     <div class="mb-3">
-        <label asp-for="Input.Email" class="form-label"></label>
+        <label asp-for="Input.Email" class="form-label">Email</label>
         <input asp-for="Input.Email" class="form-control" />
         <span asp-validation-for="Input.Email" class="text-danger"></span>
     </div>
     <div class="mb-3">
-        <label asp-for="Input.Password" class="form-label"></label>
+        <label asp-for="Input.Password" class="form-label">Пароль</label>
         <input asp-for="Input.Password" class="form-control" />
         <span asp-validation-for="Input.Password" class="text-danger"></span>
     </div>
     <div class="form-check mb-3">
         <input asp-for="Input.RememberMe" class="form-check-input" />
-        <label asp-for="Input.RememberMe" class="form-check-label">Remember me</label>
+        <label asp-for="Input.RememberMe" class="form-check-label">Запомнить меня</label>
     </div>
-    <button type="submit" class="btn btn-primary">Login</button>
+    <button type="submit" class="btn btn-brand">Войти</button>
 </form>
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

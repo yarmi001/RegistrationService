@@ -49,7 +49,7 @@ public class IndexModel(RegistrationService registrations, EventService events) 
     {
         var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "";
         await registrations.MarkAttendanceAsync(id, userId);
-        TempData["Message"] = "Attendance marked.";
+        TempData["Message"] = "Присутствие отмечено.";
         return RedirectToPage(new { EventId, CategoryId, Status, From, To });
     }
 }

@@ -1,15 +1,18 @@
 @page
 @model Registration.Web.Pages.Attendance.IndexModel
 @{
-    ViewData["Title"] = "Check-in";
+    ViewData["Title"] = "Регистрация входа";
 }
-<h2>Check-in</h2>
-<form method="post" asp-page-handler="Search" class="row g-2 col-md-6 mb-3">
+<div class="page-hero">
+    <h2>Регистрация входа</h2>
+    <p class="lead">Найдите участника по коду или email и отметьте присутствие.</p>
+</div>
+<form method="post" asp-page-handler="Search" class="row g-2 col-md-6 mb-3 form-panel">
     <div class="col">
-        <input asp-for="Query" class="form-control" placeholder="Code or email" />
+        <input asp-for="Query" class="form-control" placeholder="Код или email" />
     </div>
     <div class="col-auto">
-        <button type="submit" class="btn btn-primary">Search</button>
+        <button type="submit" class="btn btn-brand">Найти</button>
     </div>
 </form>
 @if (Model.Message is not null)
@@ -19,15 +22,15 @@
 @if (Model.Found is not null)
 {
     var r = Model.Found;
-    <div class="card col-md-6">
+    <div class="card card-soft col-md-6">
         <div class="card-body">
-            <h5>@r.FirstName @r.LastName <code>@r.Code</code></h5>
+            <h5>@r.FirstName @r.LastName <code class="ticket">@r.Code</code></h5>
             <p>@r.Event.Title · @r.Category.Name · @r.Email</p>
-            <p>Status: @r.Status · Check-in: @(r.Attendance?.CheckedInAt?.ToString("g") ?? "not yet")</p>
+            <p>Статус: @r.Status · Чек-ин: @(r.Attendance?.CheckedInAt?.ToString("g") ?? "ещё нет")</p>
             @if (r.Attendance?.CheckedInAt is null)
             {
                 <form method="post" asp-page-handler="Mark" asp-route-id="@r.Id">
-                    <button type="submit" class="btn btn-success">Mark present</button>
+                    <button type="submit" class="btn btn-success">Отметить присутствие</button>
                 </form>
             }
         </div>

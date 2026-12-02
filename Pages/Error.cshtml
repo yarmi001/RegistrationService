@@ -1,11 +1,15 @@
 @page
 @model ErrorModel
 @{
-    ViewData["Title"] = "Error";
+    ViewData["Title"] = "Ошибка";
 }
-<h1 class="text-danger">Error</h1>
-<p>An error occurred while processing your request.</p>
+<div class="page-hero">
+    <h1 class="text-danger">Ошибка</h1>
+    <p class="lead">При обработке запроса произошла ошибка.</p>
+</div>
 @if (Model.ShowRequestId)
 {
-    <p><strong>Request ID:</strong> <code>@Model.RequestId</code></p>
+    <div class="card-soft p-3">
+        <p class="mb-0"><strong>Идентификатор запроса:</strong> <code>@Model.RequestId</code></p>
+    </div>
 }

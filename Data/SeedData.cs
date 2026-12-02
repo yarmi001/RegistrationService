@@ -34,7 +34,7 @@ public static class SeedData
                 UserName = adminEmail,
                 Email = adminEmail,
                 EmailConfirmed = true,
-                FullName = "Administrator"
+                FullName = "Администратор"
             };
             var result = await userManager.CreateAsync(admin, adminPassword);
             if (result.Succeeded)
@@ -45,26 +45,42 @@ public static class SeedData
         {
             var ev = new Event
             {
-                Title = "Demo Conference 2026",
+                Title = "Демо-конференция 2026",
                 StartDateTime = DateTime.UtcNow.AddMonths(1),
-                Location = "Main Hall",
-                Type = "Conference",
+                Location = "Главный зал",
+                Type = "Конференция",
                 Capacity = 200,
                 EditDeadline = DateTime.UtcNow.AddDays(25),
                 Categories =
                 [
-                    new Category { Name = "Speaker", SeatLimit = 20 },
-                    new Category { Name = "Guest", SeatLimit = 100 }
+                    new Category { Name = "Спикер", SeatLimit = 20 },
+                    new Category { Name = "Гость", SeatLimit = 100 },
+                    new Category { Name = "VIP", SeatLimit = 30, IsPaid = true, Price = 1500m }
                 ],
                 Questions =
                 [
-                    new EventQuestion { Text = "Dietary requirements", Type = QuestionType.Text, IsRequired = false },
-                    new EventQuestion { Text = "Need parking?", Type = QuestionType.Bool, IsRequired = true },
-                    new EventQuestion { Text = "T-shirt size", Type = QuestionType.Choice, Choices = "S,M,L,XL", IsRequired = false }
+                    new EventQuestion { Text = "Особые требования к питанию", Type = QuestionType.Text, IsRequired = false },
+                    new EventQuestion { Text = "Нужна парковка?", Type = QuestionType.Bool, IsRequired = true },
+                    new EventQuestion { Text = "Размер футболки", Type = QuestionType.Choice, Choices = "S,M,L,XL", IsRequired = false }
                 ]
             };
             db.Events.Add(ev);
             await db.SaveChangesAsync();
+        }
+        else
+        {
+            var first = await db.Events.Include(e => e.Categories).OrderBy(e => e.Id).FirstAsync();
+            if (!first.Categories.Any(c => c.IsPaid))
+            {
+                first.Categories.Add(new Category
+                {
+                    Name = "VIP",
+                    SeatLimit = 30,
+                    IsPaid = true,
+                    Price = 1500m
+                });
+                await db.SaveChangesAsync();
+            }
         }
     }
 }

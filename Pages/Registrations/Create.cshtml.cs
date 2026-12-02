@@ -65,7 +65,7 @@ public class CreateModel(EventService events, RegistrationService registrations)
         foreach (var q in Questions.Where(q => q.IsRequired))
         {
             if (!Answers.TryGetValue(q.Id, out var v) || string.IsNullOrWhiteSpace(v))
-                ModelState.AddModelError($"Answers[{q.Id}]", "Required.");
+                ModelState.AddModelError($"Answers[{q.Id}]", "Обязательное поле.");
         }
 
         if (!ModelState.IsValid) return Page();
@@ -92,22 +92,28 @@ public class CreateModel(EventService events, RegistrationService registrations)
 
         if (payment is not null)
         {
-            TempData["Message"] = $"Registration created. Complete demo payment. Code: {created!.Code}";
+            TempData["Message"] = $"Запись создана. Завершите демо-оплату. Код: {created!.Code}";
             return RedirectToPage("/Payments/Pay", new { id = payment.Id });
         }
 
-        TempData["Message"] = $"Registered. Your code: {created!.Code}";
+        TempData["Message"] = $"Регистрация оформлена. Ваш код: {created!.Code}";
         return RedirectToPage("Details", new { id = created.Id });
     }
-
 
     private async Task LoadAsync(int eventId)
     {
         Event = await events.GetByIdAsync(eventId);
         if (Event is null) return;
         Questions = Event.Questions.ToList();
-        CategoryOptions = new SelectList(Event.Categories, "Id", "Name");
+        CategoryOptions = new SelectList(
+            Event.Categories.Select(c => new
+            {
+                c.Id,
+                Name = c.IsPaid ? $"{c.Name} — платно {c.Price:0.00} ₽" : c.Name
+            }),
+            "Id", "Name");
         foreach (var q in Questions)
             Answers.TryAdd(q.Id, null);
     }
 }
+

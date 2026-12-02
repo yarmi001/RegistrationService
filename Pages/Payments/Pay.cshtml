@@ -1,34 +1,52 @@
 @page "{id:int}"
 @model Registration.Web.Pages.Payments.PayModel
 @{
-    ViewData["Title"] = "Payment";
+    ViewData["Title"] = "Оплата";
     var p = Model.Payment!;
-}
-<div class="alert alert-warning">
-    <strong>ДЕМО:</strong> реальная оплата не производится.
-</div>
-<h2>Payment #@p.Id</h2>
-<dl class="row">
-    <dt class="col-sm-3">Event</dt><dd class="col-sm-9">@p.Registration.Event.Title</dd>
-    <dt class="col-sm-3">Participant</dt><dd class="col-sm-9">@p.Registration.FirstName @p.Registration.LastName (<code>@p.Registration.Code</code>)</dd>
-    <dt class="col-sm-3">Amount</dt><dd class="col-sm-9">@p.Amount.ToString("0.00")</dd>
-    <dt class="col-sm-3">Status</dt><dd class="col-sm-9">@p.Status</dd>
-    <dt class="col-sm-3">Provider ref</dt><dd class="col-sm-9">@p.ProviderRef</dd>
-    @if (p.PaidAt is not null)
+    string StatusRu(PaymentStatus s) => s switch
     {
-        <dt class="col-sm-3">Paid at</dt><dd class="col-sm-9">@p.PaidAt.Value.ToString("g")</dd>
-    }
-</dl>
-@if (p.Status == PaymentStatus.Pending)
-{
-    <form method="post" asp-page-handler="Pay">
-        <button type="submit" class="btn btn-success">Оплатить (демо)</button>
-    </form>
+        PaymentStatus.Pending => "Ожидает оплаты",
+        PaymentStatus.Paid => "Оплачен",
+        PaymentStatus.Failed => "Ошибка",
+        PaymentStatus.Refunded => "Возврат",
+        _ => s.ToString()
+    };
 }
-@if ((User.IsInRole("Admin") || User.IsInRole("Organizer")) && p.Status == PaymentStatus.Paid)
-{
-    <form method="post" asp-page-handler="Refund" class="mt-2">
-        <button type="submit" class="btn btn-outline-danger">Refund (admin)</button>
-    </form>
-}
-<a class="btn btn-link" asp-page="/Registrations/Details" asp-route-id="@p.RegistrationId">Back to registration</a>
+<div class="page-hero">
+    <h1>Демо-оплата</h1>
+    <p class="lead">Платёж #@p.Id · код участника <code class="ticket">@p.Registration.Code</code></p>
+</div>
+<div class="demo-banner mb-4">
+    <strong>ДЕМО:</strong> реальная оплата не производится. Нажмите кнопку ниже, чтобы имитировать успешный платёж.
+</div>
+<div class="card-soft">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Мероприятие</dt><dd class="col-sm-9">@p.Registration.Event.Title</dd>
+            <dt class="col-sm-3">Участник</dt><dd class="col-sm-9">@p.Registration.FirstName @p.Registration.LastName</dd>
+            <dt class="col-sm-3">Категория</dt><dd class="col-sm-9">@p.Registration.Category.Name</dd>
+            <dt class="col-sm-3">Сумма</dt><dd class="col-sm-9"><strong>@p.Amount.ToString("0.00") ₽</strong></dd>
+            <dt class="col-sm-3">Статус</dt><dd class="col-sm-9">@StatusRu(p.Status)</dd>
+            <dt class="col-sm-3">Ссылка провайдера</dt><dd class="col-sm-9"><code>@p.ProviderRef</code></dd>
+            @if (p.PaidAt is not null)
+            {
+                <dt class="col-sm-3">Оплачено</dt><dd class="col-sm-9">@p.PaidAt.Value.ToLocalTime().ToString("g")</dd>
+            }
+        </dl>
+        <div class="mt-4 d-flex flex-wrap gap-2">
+            @if (p.Status == PaymentStatus.Pending)
+            {
+                <form method="post" asp-page-handler="Pay">
+                    <button type="submit" class="btn btn-brand btn-lg">Оплатить (демо)</button>
+                </form>
+            }
+            @if ((User.IsInRole("Admin") || User.IsInRole("Organizer")) && p.Status == PaymentStatus.Paid)
+            {
+                <form method="post" asp-page-handler="Refund">
+                    <button type="submit" class="btn btn-outline-danger">Возврат (админ)</button>
+                </form>
+            }
+            <a class="btn btn-outline-secondary" asp-page="/Registrations/Details" asp-route-id="@p.RegistrationId">К регистрации</a>
+        </div>
+    </div>
+</div>

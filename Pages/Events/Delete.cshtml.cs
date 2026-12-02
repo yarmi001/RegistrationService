@@ -18,7 +18,7 @@ public class DeleteModel(EventService events) : PageModel
     public async Task<IActionResult> OnPostAsync(int id)
     {
         await events.DeleteAsync(id);
-        TempData["Message"] = "Event deleted.";
+        TempData["Message"] = "Мероприятие удалено.";
         return RedirectToPage("Index");
     }
 }

@@ -1,31 +1,43 @@
 @page
 @model Registration.Web.Pages.Events.IndexModel
 @{
-    ViewData["Title"] = "Events";
+    ViewData["Title"] = "Мероприятия";
 }
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h2>Events</h2>
-    <a class="btn btn-primary" asp-page="Create">Create</a>
+<div class="page-hero d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div>
+        <h2>Мероприятия</h2>
+        <p class="lead">Список событий для организаторов.</p>
+    </div>
+    <a class="btn btn-brand" asp-page="Create">Создать</a>
 </div>
-<table class="table table-striped">
-    <thead>
-        <tr><th>Title</th><th>Date</th><th>Location</th><th>Type</th><th>Capacity</th><th></th></tr>
-    </thead>
-    <tbody>
-    @foreach (var e in Model.Events)
-    {
-        <tr>
-            <td>@e.Title</td>
-            <td>@e.StartDateTime.ToString("g")</td>
-            <td>@e.Location</td>
-            <td>@e.Type</td>
-            <td>@e.Capacity</td>
-            <td class="text-nowrap">
-                <a asp-page="Details" asp-route-id="@e.Id">Details</a> |
-                <a asp-page="Edit" asp-route-id="@e.Id">Edit</a> |
-                <a asp-page="Delete" asp-route-id="@e.Id">Delete</a>
-            </td>
-        </tr>
-    }
-    </tbody>
-</table>
+<div class="table-responsive table-modern">
+    <table class="table table-hover mb-0">
+        <thead>
+            <tr>
+                <th>Название</th>
+                <th>Дата</th>
+                <th>Место</th>
+                <th>Тип</th>
+                <th>Вместимость</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var e in Model.Events)
+        {
+            <tr>
+                <td>@e.Title</td>
+                <td>@e.StartDateTime.ToString("g")</td>
+                <td>@e.Location</td>
+                <td>@e.Type</td>
+                <td>@e.Capacity</td>
+                <td class="text-nowrap">
+                    <a asp-page="Details" asp-route-id="@e.Id">Подробнее</a> |
+                    <a asp-page="Edit" asp-route-id="@e.Id">Изменить</a> |
+                    <a asp-page="Delete" asp-route-id="@e.Id">Удалить</a>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

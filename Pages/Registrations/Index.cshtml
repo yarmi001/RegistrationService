@@ -1,59 +1,64 @@
 @page
 @model Registration.Web.Pages.Registrations.IndexModel
 @{
-    ViewData["Title"] = "Participants";
+    ViewData["Title"] = "Участники";
 }
-<h2>Participants</h2>
-<form method="get" class="row g-2 mb-3">
+<div class="page-hero">
+    <h2>Участники</h2>
+    <p class="lead">Фильтр и список регистраций.</p>
+</div>
+<form method="get" class="row g-2 mb-3 form-panel">
     <div class="col-md-3">
         <select asp-for="EventId" class="form-select" asp-items="Model.EventOptions">
-            <option value="">All events</option>
+            <option value="">Все мероприятия</option>
         </select>
     </div>
     <div class="col-md-2">
         <select asp-for="CategoryId" class="form-select" asp-items="Model.CategoryOptions">
-            <option value="">All categories</option>
+            <option value="">Все категории</option>
         </select>
     </div>
     <div class="col-md-2">
         <select asp-for="Status" class="form-select" asp-items="Html.GetEnumSelectList<RegistrationStatus>()">
-            <option value="">All statuses</option>
+            <option value="">Все статусы</option>
         </select>
     </div>
     <div class="col-md-2"><input asp-for="From" class="form-control" type="date" /></div>
     <div class="col-md-2"><input asp-for="To" class="form-control" type="date" /></div>
-    <div class="col-md-1"><button class="btn btn-secondary w-100" type="submit">Filter</button></div>
+    <div class="col-md-1"><button class="btn btn-secondary w-100" type="submit">Фильтр</button></div>
 </form>
-<table class="table table-sm table-striped">
-    <thead>
-        <tr>
-            <th>Code</th><th>Name</th><th>Email</th><th>Category</th><th>Status</th>
-            <th>Registered</th><th>Check-in</th><th></th>
-        </tr>
-    </thead>
-    <tbody>
-    @foreach (var r in Model.Items)
-    {
-        <tr>
-            <td><code>@r.Code</code></td>
-            <td>@r.LastName @r.FirstName</td>
-            <td>@r.Email</td>
-            <td>@r.Category.Name</td>
-            <td>@r.Status</td>
-            <td>@r.RegisteredAt.ToString("g")</td>
-            <td>@(r.Attendance?.CheckedInAt?.ToString("g") ?? "—")</td>
-            <td class="text-nowrap">
-                <a asp-page="Details" asp-route-id="@r.Id">Details</a> |
-                <a asp-page="Edit" asp-route-id="@r.Id">Edit</a>
-                @if (r.Attendance?.CheckedInAt is null)
-                {
-                    <text> | </text>
-                    <form method="post" asp-page-handler="Mark" asp-route-id="@r.Id" class="d-inline">
-                        <button type="submit" class="btn btn-link btn-sm p-0">Check-in</button>
-                    </form>
-                }
-            </td>
-        </tr>
-    }
-    </tbody>
-</table>
+<div class="table-responsive table-modern">
+    <table class="table table-sm table-hover mb-0">
+        <thead>
+            <tr>
+                <th>Код</th><th>ФИО</th><th>Email</th><th>Категория</th><th>Статус</th>
+                <th>Зарегистрирован</th><th>Чек-ин</th><th></th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var r in Model.Items)
+        {
+            <tr>
+                <td><code class="ticket">@r.Code</code></td>
+                <td>@r.LastName @r.FirstName</td>
+                <td>@r.Email</td>
+                <td>@r.Category.Name</td>
+                <td>@r.Status</td>
+                <td>@r.RegisteredAt.ToString("g")</td>
+                <td>@(r.Attendance?.CheckedInAt?.ToString("g") ?? "—")</td>
+                <td class="text-nowrap">
+                    <a asp-page="Details" asp-route-id="@r.Id">Подробнее</a> |
+                    <a asp-page="Edit" asp-route-id="@r.Id">Изменить</a>
+                    @if (r.Attendance?.CheckedInAt is null)
+                    {
+                        <text> | </text>
+                        <form method="post" asp-page-handler="Mark" asp-route-id="@r.Id" class="d-inline">
+                            <button type="submit" class="btn btn-link btn-sm p-0">Чек-ин</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

@@ -32,17 +32,18 @@ public class RegistrationService(
             .Include(c => c.Event)
             .FirstOrDefaultAsync(c => c.Id == reg.CategoryId);
         if (category is null)
-            return (null, null, "Category not found.");
+            return (null, null, "Категория не найдена.");
 
         var taken = await db.Registrations.CountAsync(r =>
             r.CategoryId == reg.CategoryId && ActiveSeats.Contains(r.Status));
         if (taken >= category.SeatLimit)
-            return (null, null, "Category seat limit reached.");
+            return (null, null, "Лимит мест в категории исчерпан.");
 
         var total = await db.Registrations.CountAsync(r =>
             r.EventId == category.EventId && ActiveSeats.Contains(r.Status));
         if (total >= category.Event.Capacity)
-            return (null, null, "Event capacity reached.");
+            return (null, null, "Вместимость мероприятия исчерпана.");
+
 
         string code;
         do { code = GenerateCode(); }
@@ -74,8 +75,8 @@ public class RegistrationService(
         }
         else
         {
-            await dispatcher.SendAsync(reg, "Registration confirmed",
-                $"Hello {reg.FirstName}, your code is {reg.Code} for event '{category.Event.Title}'.");
+            await dispatcher.SendAsync(reg, "Регистрация подтверждена",
+                $"Здравствуйте, {reg.FirstName}! Ваш код: {reg.Code}. Мероприятие: «{category.Event.Title}».");
         }
 
         return (reg, payment, null);
@@ -92,11 +93,11 @@ public class RegistrationService(
 
         foreach (var reg in regs)
         {
-            await dispatcher.SendAsync(reg, "Event updated",
-                $"Event '{reg.Event.Title}' changed: {changeText}");
+            await dispatcher.SendAsync(reg, "Мероприятие изменено",
+                $"Мероприятие «{reg.Event.Title}» изменено: {changeText}");
             reg.Changes.Add(new RegistrationChange
             {
-                FieldName = "Event (system)",
+                FieldName = "Мероприятие (системное)",
                 OldValue = null,
                 NewValue = changeText,
                 ChangedByUserId = null,
@@ -111,9 +112,10 @@ public class RegistrationService(
     {
         reg.Status = RegistrationStatus.Confirmed;
         await db.SaveChangesAsync();
-        await dispatcher.SendAsync(reg, "Registration confirmed",
-            $"Hello {reg.FirstName}, payment received. Your code is {reg.Code} for event '{reg.Event.Title}'.");
+        await dispatcher.SendAsync(reg, "Регистрация подтверждена",
+            $"Здравствуйте, {reg.FirstName}! Оплата получена. Ваш код: {reg.Code}. Мероприятие: «{reg.Event.Title}».");
     }
+
 
     public Task<EventRegistration?> GetByIdAsync(int id) =>
         db.Registrations
@@ -165,7 +167,8 @@ public class RegistrationService(
         if (DateTime.UtcNow > existing.Event.EditDeadline &&
             !string.IsNullOrEmpty(changedByUserId) &&
             existing.UserId == changedByUserId)
-            return (false, "Edit deadline has passed.");
+            return (false, "Срок редактирования истёк.");
+
 
         Track(existing, "FirstName", existing.FirstName, updated.FirstName, changedByUserId);
         Track(existing, "LastName", existing.LastName, updated.LastName, changedByUserId);
@@ -178,13 +181,13 @@ public class RegistrationService(
         if (existing.CategoryId != updated.CategoryId)
         {
             var cat = await db.Categories.FindAsync(updated.CategoryId);
-            if (cat is null) return (false, "Category not found.");
+            if (cat is null) return (false, "Категория не найдена.");
             var taken = await db.Registrations.CountAsync(r =>
                 r.CategoryId == updated.CategoryId &&
                 ActiveSeats.Contains(r.Status) &&
                 r.Id != existing.Id);
             if (taken >= cat.SeatLimit)
-                return (false, "Category seat limit reached.");
+                return (false, "Лимит мест в категории исчерпан.");
             Track(existing, "CategoryId", existing.CategoryId.ToString(), updated.CategoryId.ToString(), changedByUserId);
             existing.CategoryId = updated.CategoryId;
         }

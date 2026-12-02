@@ -1,29 +1,40 @@
 @page
 @model Registration.Web.Pages.Categories.IndexModel
 @{
-    ViewData["Title"] = "Categories";
+    ViewData["Title"] = "Категории";
 }
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h2>Categories — @Model.EventTitle</h2>
-    <a class="btn btn-primary" asp-page="Create" asp-route-eventId="@Model.EventId">Add</a>
+<div class="page-hero d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div>
+        <h2>Категории — @Model.EventTitle</h2>
+    </div>
+    <a class="btn btn-brand" asp-page="Create" asp-route-eventId="@Model.EventId">Добавить</a>
 </div>
-<table class="table">
-    <thead><tr><th>Name</th><th>Seat limit</th><th>Paid</th><th>Price</th><th></th></tr></thead>
-    <tbody>
-    @foreach (var c in Model.Categories)
-    {
-        <tr>
-            <td>@c.Name</td>
-            <td>@c.SeatLimit</td>
-            <td>@(c.IsPaid ? "Yes" : "No")</td>
-            <td>@(c.IsPaid ? c.Price.ToString("0.00") : "—")</td>
-
-            <td>
-                <a asp-page="Edit" asp-route-id="@c.Id">Edit</a> |
-                <a asp-page="Delete" asp-route-id="@c.Id">Delete</a>
-            </td>
-        </tr>
-    }
-    </tbody>
-</table>
-<a asp-page="/Events/Details" asp-route-id="@Model.EventId">Back to event</a>
+<div class="table-responsive table-modern mb-3">
+    <table class="table table-hover mb-0">
+        <thead>
+            <tr>
+                <th>Название</th>
+                <th>Лимит мест</th>
+                <th>Платно</th>
+                <th>Цена</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var c in Model.Categories)
+        {
+            <tr>
+                <td>@c.Name</td>
+                <td>@c.SeatLimit</td>
+                <td>@(c.IsPaid ? "Да" : "Нет")</td>
+                <td>@(c.IsPaid ? c.Price.ToString("0.00") + " ₽" : "—")</td>
+                <td>
+                    <a asp-page="Edit" asp-route-id="@c.Id">Изменить</a> |
+                    <a asp-page="Delete" asp-route-id="@c.Id">Удалить</a>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+<a asp-page="/Events/Details" asp-route-id="@Model.EventId">Назад к мероприятию</a>

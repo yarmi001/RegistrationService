@@ -1,14 +1,14 @@
 @page
 @model Registration.Web.Pages.Reports.BadgesModel
 @{
-    ViewData["Title"] = "Badges";
+    ViewData["Title"] = "Бейджи";
     Layout = null;
 }
 <!DOCTYPE html>
-<html>
+<html lang="ru">
 <head>
     <meta charset="utf-8" />
-    <title>Badges — @Model.Event!.Title</title>
+    <title>Бейджи — @Model.Event!.Title</title>
     <style>
         body { font-family: sans-serif; }
         .badge { border: 1px solid #333; width: 320px; height: 180px; margin: 10px; padding: 16px; display: inline-block; vertical-align: top; page-break-inside: avoid; }
@@ -19,7 +19,7 @@
     </style>
 </head>
 <body>
-<p class="no-print"><button onclick="window.print()">Print</button></p>
+<p class="no-print"><button onclick="window.print()">Печать</button></p>
 @foreach (var r in Model.Items)
 {
     <div class="badge">

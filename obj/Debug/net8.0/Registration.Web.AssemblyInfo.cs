@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Registration.Web")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+6732f94a7afbd2dac767dd4b4cd08536aaf4dc3f")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+4634ca283a65a7732cdb823b23ca28d034449dbd")]
 [assembly: System.Reflection.AssemblyProductAttribute("Registration.Web")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Registration.Web")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

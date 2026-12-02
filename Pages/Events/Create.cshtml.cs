@@ -47,7 +47,7 @@ public class CreateModel(EventService events) : PageModel
             EditDeadline = Input.EditDeadline
         };
         await events.CreateAsync(ev);
-        TempData["Message"] = "Event created.";
+        TempData["Message"] = "Мероприятие создано.";
         return RedirectToPage("Details", new { id = ev.Id });
     }
 }

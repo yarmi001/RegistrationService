@@ -1,29 +1,31 @@
 @page "{id:int}"
 @model Registration.Web.Pages.Questions.EditModel
 @{
-    ViewData["Title"] = "Edit question";
+    ViewData["Title"] = "Изменить вопрос";
 }
-<h2>Edit question</h2>
-<form method="post" class="col-md-6">
+<div class="page-hero">
+    <h2>Изменить вопрос</h2>
+</div>
+<form method="post" class="form-panel col-md-6">
     <input type="hidden" asp-for="Input.Id" />
     <input type="hidden" asp-for="Input.EventId" />
     <div class="mb-3">
-        <label asp-for="Input.Text" class="form-label"></label>
+        <label asp-for="Input.Text" class="form-label">Текст</label>
         <input asp-for="Input.Text" class="form-control" />
         <span asp-validation-for="Input.Text" class="text-danger"></span>
     </div>
     <div class="mb-3">
-        <label asp-for="Input.Type" class="form-label"></label>
+        <label asp-for="Input.Type" class="form-label">Тип</label>
         <select asp-for="Input.Type" class="form-select" asp-items="Html.GetEnumSelectList<QuestionType>()"></select>
     </div>
     <div class="mb-3">
-        <label asp-for="Input.Choices" class="form-label">Choices (comma-separated)</label>
+        <label asp-for="Input.Choices" class="form-label">Варианты (через запятую)</label>
         <input asp-for="Input.Choices" class="form-control" />
     </div>
     <div class="form-check mb-3">
         <input asp-for="Input.IsRequired" class="form-check-input" />
-        <label asp-for="Input.IsRequired" class="form-check-label">Required</label>
+        <label asp-for="Input.IsRequired" class="form-check-label">Обязательный</label>
     </div>
-    <button type="submit" class="btn btn-primary">Save</button>
+    <button type="submit" class="btn btn-brand">Сохранить</button>
 </form>
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

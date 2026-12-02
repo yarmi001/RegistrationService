@@ -45,14 +45,14 @@ public class ReminderWorker(IServiceProvider sp, IConfiguration config, ILogger<
 
         foreach (var reg in regs)
         {
-            await dispatcher.SendAsync(reg, "Event reminder",
-                $"Reminder: '{reg.Event.Title}' starts at {reg.Event.StartDateTime:g}, location: {reg.Event.Location}. Code: {reg.Code}");
+            await dispatcher.SendAsync(reg, "Напоминание о мероприятии",
+                $"Напоминание: «{reg.Event.Title}» начнётся {reg.Event.StartDateTime:g}, место: {reg.Event.Location}. Код: {reg.Code}");
             reg.ReminderSentAt = DateTime.UtcNow;
         }
 
         if (regs.Count > 0)
             await db.SaveChangesAsync(ct);
 
-        logger.LogInformation("ReminderWorker sent {Count} reminders", regs.Count);
+        logger.LogInformation("ReminderWorker отправил {Count} напоминаний", regs.Count);
     }
 }

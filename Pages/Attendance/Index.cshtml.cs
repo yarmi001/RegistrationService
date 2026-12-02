@@ -20,11 +20,11 @@ public class IndexModel(RegistrationService registrations) : PageModel
     {
         if (string.IsNullOrWhiteSpace(Query))
         {
-            Message = "Enter code or email.";
+            Message = "Введите код или email.";
             return;
         }
         Found = await registrations.FindByCodeOrEmailAsync(Query.Trim());
-        if (Found is null) Message = "Not found.";
+        if (Found is null) Message = "Не найдено.";
     }
 
     public async Task<IActionResult> OnPostMarkAsync(int id)
@@ -32,7 +32,7 @@ public class IndexModel(RegistrationService registrations) : PageModel
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "";
         await registrations.MarkAttendanceAsync(id, userId);
         Found = await registrations.GetByIdAsync(id);
-        Message = "Checked in.";
+        Message = "Присутствие отмечено.";
         Query = Found?.Code ?? "";
         return Page();
     }

@@ -1,30 +1,32 @@
 @page
 @model Registration.Web.Pages.Import.IndexModel
 @{
-    ViewData["Title"] = "Import";
+    ViewData["Title"] = "Импорт";
 }
-<h2>Import participants (CSV)</h2>
-<p>Columns: FirstName, LastName, Email, Phone, Organization, Category, Source (optional)</p>
-<form method="post" enctype="multipart/form-data" class="col-md-6">
+<div class="page-hero">
+    <h2>Импорт участников (CSV)</h2>
+    <p class="lead">Колонки: FirstName, LastName, Email, Phone, Organization, Category, Source (необязательно)</p>
+</div>
+<form method="post" enctype="multipart/form-data" class="form-panel col-md-6">
     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
     <div class="mb-3">
-        <label class="form-label">Event</label>
+        <label class="form-label">Мероприятие</label>
         <select asp-for="EventId" class="form-select" asp-items="Model.EventOptions"></select>
     </div>
     <div class="mb-3">
-        <label class="form-label">CSV file</label>
+        <label class="form-label">CSV-файл</label>
         <input asp-for="CsvFile" type="file" accept=".csv,text/csv" class="form-control" />
     </div>
-    <button type="submit" class="btn btn-primary">Import</button>
+    <button type="submit" class="btn btn-brand">Импортировать</button>
 </form>
 @if (Model.Result is not null)
 {
-    <div class="alert alert-success mt-3">Imported: @Model.Result.SuccessCount</div>
+    <div class="alert alert-success mt-3">Импортировано: @Model.Result.SuccessCount</div>
     @if (Model.Result.Errors.Any())
     {
         <div class="alert alert-warning">
-            <strong>Errors:</strong>
-            <ul>
+            <strong>Ошибки:</strong>
+            <ul class="mb-0">
             @foreach (var e in Model.Result.Errors)
             {
                 <li>@e</li>

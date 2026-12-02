@@ -4,35 +4,50 @@
     ViewData["Title"] = Model.Event!.Title;
     var e = Model.Event!;
 }
-<h2>@e.Title</h2>
-<dl class="row">
-    <dt class="col-sm-3">Date</dt><dd class="col-sm-9">@e.StartDateTime.ToString("g")</dd>
-    <dt class="col-sm-3">Location</dt><dd class="col-sm-9">@e.Location</dd>
-    <dt class="col-sm-3">Type</dt><dd class="col-sm-9">@e.Type</dd>
-    <dt class="col-sm-3">Capacity</dt><dd class="col-sm-9">@e.Capacity</dd>
-    <dt class="col-sm-3">Edit deadline</dt><dd class="col-sm-9">@e.EditDeadline.ToString("g")</dd>
-</dl>
-<p>
-    <a class="btn btn-secondary" asp-page="Edit" asp-route-id="@e.Id">Edit</a>
-    <a class="btn btn-outline-primary" asp-page="/Categories/Index" asp-route-eventId="@e.Id">Categories</a>
-    <a class="btn btn-outline-primary" asp-page="/Questions/Index" asp-route-eventId="@e.Id">Questions</a>
-    <a class="btn btn-outline-primary" asp-page="/Registrations/Index" asp-route-eventId="@e.Id">Participants</a>
-    <a class="btn btn-outline-success" asp-page="/Registrations/Create" asp-route-eventId="@e.Id">Register</a>
-    <a class="btn btn-outline-dark" asp-page="/Calendar/Download" asp-route-eventId="@e.Id">Add to calendar (.ics)</a>
+<div class="page-hero">
+    <h2>@e.Title</h2>
+    <p class="lead">Карточка мероприятия и связанные разделы.</p>
+</div>
+<div class="card-soft p-3 mb-4">
+    <dl class="row mb-0">
+        <dt class="col-sm-3">Дата</dt><dd class="col-sm-9">@e.StartDateTime.ToString("g")</dd>
+        <dt class="col-sm-3">Место</dt><dd class="col-sm-9">@e.Location</dd>
+        <dt class="col-sm-3">Тип</dt><dd class="col-sm-9">@e.Type</dd>
+        <dt class="col-sm-3">Вместимость</dt><dd class="col-sm-9">@e.Capacity</dd>
+        <dt class="col-sm-3">Дедлайн правок</dt><dd class="col-sm-9">@e.EditDeadline.ToString("g")</dd>
+    </dl>
+</div>
+<p class="d-flex flex-wrap gap-2 mb-4">
+    <a class="btn btn-secondary" asp-page="Edit" asp-route-id="@e.Id">Изменить</a>
+    <a class="btn btn-outline-primary" asp-page="/Categories/Index" asp-route-eventId="@e.Id">Категории</a>
+    <a class="btn btn-outline-primary" asp-page="/Questions/Index" asp-route-eventId="@e.Id">Вопросы</a>
+    <a class="btn btn-outline-primary" asp-page="/Registrations/Index" asp-route-eventId="@e.Id">Участники</a>
+    <a class="btn btn-brand" asp-page="/Registrations/Create" asp-route-eventId="@e.Id">Зарегистрироваться</a>
+    <a class="btn btn-outline-dark" asp-page="/Calendar/Download" asp-route-eventId="@e.Id">Добавить в календарь</a>
 </p>
 
-<h4>Categories</h4>
-<ul>
+<h4>Категории</h4>
+<ul class="list-group mb-4">
 @foreach (var c in e.Categories)
 {
-    <li>@c.Name — limit @c.SeatLimit@(c.IsPaid ? $" — paid {c.Price:0.00}" : "")</li>
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+        <span>@c.Name — лимит @c.SeatLimit</span>
+        @if (c.IsPaid)
+        {
+            <span class="badge badge-price">Платно · @c.Price.ToString("0.00") ₽</span>
+        }
+        else
+        {
+            <span class="badge text-bg-success">Бесплатно</span>
+        }
+    </li>
 }
 </ul>
 
-<h4>Questions</h4>
-<ul>
+<h4>Вопросы</h4>
+<ul class="list-group">
 @foreach (var q in e.Questions)
 {
-    <li>@q.Text (@q.Type)@(q.IsRequired ? " *" : "")</li>
+    <li class="list-group-item">@q.Text (@q.Type)@(q.IsRequired ? " *" : "")</li>
 }
 </ul>

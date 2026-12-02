@@ -1,59 +1,63 @@
 @page "{id:int}"
 @model Registration.Web.Pages.Registrations.DetailsModel
 @{
-    ViewData["Title"] = "Registration";
+    ViewData["Title"] = "Регистрация";
     var r = Model.Item!;
 }
-<h2>@r.FirstName @r.LastName <code>@r.Code</code></h2>
-<dl class="row">
-    <dt class="col-sm-3">Event</dt><dd class="col-sm-9">@r.Event.Title</dd>
-    <dt class="col-sm-3">Category</dt><dd class="col-sm-9">@r.Category.Name</dd>
-    <dt class="col-sm-3">Email</dt><dd class="col-sm-9">@r.Email</dd>
-    <dt class="col-sm-3">Phone</dt><dd class="col-sm-9">@r.Phone</dd>
-    <dt class="col-sm-3">Organization</dt><dd class="col-sm-9">@r.Organization</dd>
-    <dt class="col-sm-3">Source</dt><dd class="col-sm-9">@r.Source</dd>
-    <dt class="col-sm-3">Status</dt><dd class="col-sm-9">@r.Status</dd>
-    <dt class="col-sm-3">Channel</dt><dd class="col-sm-9">@r.PreferredChannel</dd>
-    <dt class="col-sm-3">Registered</dt><dd class="col-sm-9">@r.RegisteredAt.ToString("g")</dd>
-    <dt class="col-sm-3">Check-in</dt><dd class="col-sm-9">@(r.Attendance?.CheckedInAt?.ToString("g") ?? "—")</dd>
-</dl>
-<p>
-    <a class="btn btn-secondary" asp-page="Edit" asp-route-id="@r.Id">Edit</a>
-    <a class="btn btn-outline-dark" asp-page="/Calendar/Download" asp-route-eventId="@r.EventId">Add to calendar (.ics)</a>
+<div class="page-hero">
+    <h2>@r.FirstName @r.LastName <code class="ticket">@r.Code</code></h2>
+</div>
+<div class="card-soft p-3 mb-3">
+    <dl class="row mb-0">
+        <dt class="col-sm-3">Мероприятие</dt><dd class="col-sm-9">@r.Event.Title</dd>
+        <dt class="col-sm-3">Категория</dt><dd class="col-sm-9">@r.Category.Name</dd>
+        <dt class="col-sm-3">Email</dt><dd class="col-sm-9">@r.Email</dd>
+        <dt class="col-sm-3">Телефон</dt><dd class="col-sm-9">@r.Phone</dd>
+        <dt class="col-sm-3">Организация</dt><dd class="col-sm-9">@r.Organization</dd>
+        <dt class="col-sm-3">Источник</dt><dd class="col-sm-9">@r.Source</dd>
+        <dt class="col-sm-3">Статус</dt><dd class="col-sm-9">@r.Status</dd>
+        <dt class="col-sm-3">Канал</dt><dd class="col-sm-9">@r.PreferredChannel</dd>
+        <dt class="col-sm-3">Зарегистрирован</dt><dd class="col-sm-9">@r.RegisteredAt.ToString("g")</dd>
+        <dt class="col-sm-3">Чек-ин</dt><dd class="col-sm-9">@(r.Attendance?.CheckedInAt?.ToString("g") ?? "—")</dd>
+    </dl>
+</div>
+<p class="d-flex flex-wrap gap-2">
+    <a class="btn btn-secondary" asp-page="Edit" asp-route-id="@r.Id">Изменить</a>
+    <a class="btn btn-outline-dark" asp-page="/Calendar/Download" asp-route-eventId="@r.EventId">Добавить в календарь</a>
     @if (r.Payment is not null)
     {
-        <a class="btn btn-outline-success" asp-page="/Payments/Pay" asp-route-id="@r.Payment.Id">Payment</a>
+        <a class="btn btn-outline-success" asp-page="/Payments/Pay" asp-route-id="@r.Payment.Id">Оплата</a>
     }
 </p>
 
 @if (r.Answers.Any())
-
 {
-    <h4>Answers</h4>
-    <ul>
+    <h4>Ответы</h4>
+    <ul class="list-group mb-3">
     @foreach (var a in r.Answers)
     {
-        <li>@a.EventQuestion.Text: @a.Value</li>
+        <li class="list-group-item">@a.EventQuestion.Text: @a.Value</li>
     }
     </ul>
 }
 
 @if (r.Changes.Any())
 {
-    <h4>Change history</h4>
-    <table class="table table-sm">
-        <thead><tr><th>When</th><th>Field</th><th>Old</th><th>New</th></tr></thead>
-        <tbody>
-        @foreach (var c in r.Changes.OrderByDescending(x => x.ChangedAt))
-        {
-            <tr>
-                <td>@c.ChangedAt.ToString("g")</td>
-                <td>@c.FieldName</td>
-                <td>@c.OldValue</td>
-                <td>@c.NewValue</td>
-            </tr>
-        }
-        </tbody>
-    </table>
+    <h4>История изменений</h4>
+    <div class="table-responsive table-modern">
+        <table class="table table-sm mb-0">
+            <thead><tr><th>Когда</th><th>Поле</th><th>Было</th><th>Стало</th></tr></thead>
+            <tbody>
+            @foreach (var c in r.Changes.OrderByDescending(x => x.ChangedAt))
+            {
+                <tr>
+                    <td>@c.ChangedAt.ToString("g")</td>
+                    <td>@c.FieldName</td>
+                    <td>@c.OldValue</td>
+                    <td>@c.NewValue</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
 }
-

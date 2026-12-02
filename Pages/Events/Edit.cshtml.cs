@@ -62,7 +62,7 @@ public class EditModel(EventService events) : PageModel
         ev.Capacity = Input.Capacity;
         ev.EditDeadline = Input.EditDeadline;
         await events.UpdateAsync(ev);
-        TempData["Message"] = "Event updated.";
+        TempData["Message"] = "Мероприятие обновлено.";
         return RedirectToPage("Details", new { id = ev.Id });
     }
 }

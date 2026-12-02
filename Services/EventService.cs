@@ -7,7 +7,11 @@ namespace Registration.Web.Services;
 public class EventService(AppDbContext db, RegistrationService registrations)
 {
     public Task<List<Event>> GetAllAsync() =>
-        db.Events.OrderByDescending(e => e.StartDateTime).ToListAsync();
+        db.Events
+            .Include(e => e.Categories)
+            .OrderByDescending(e => e.StartDateTime)
+            .ToListAsync();
+
 
     public Task<Event?> GetByIdAsync(int id) =>
         db.Events

@@ -1,31 +1,32 @@
 @page
 @model Registration.Web.Pages.Categories.CreateModel
 @{
-    ViewData["Title"] = "Add category";
+    ViewData["Title"] = "Добавить категорию";
 }
-<h2>Add category</h2>
-<form method="post" class="col-md-4">
+<div class="page-hero">
+    <h2>Добавить категорию</h2>
+</div>
+<form method="post" class="form-panel col-md-5">
     <input type="hidden" asp-for="Input.EventId" />
     <div class="mb-3">
-        <label asp-for="Input.Name" class="form-label"></label>
+        <label asp-for="Input.Name" class="form-label">Название</label>
         <input asp-for="Input.Name" class="form-control" />
         <span asp-validation-for="Input.Name" class="text-danger"></span>
     </div>
     <div class="mb-3">
-        <label asp-for="Input.SeatLimit" class="form-label"></label>
+        <label asp-for="Input.SeatLimit" class="form-label">Лимит мест</label>
         <input asp-for="Input.SeatLimit" class="form-control" />
         <span asp-validation-for="Input.SeatLimit" class="text-danger"></span>
     </div>
     <div class="form-check mb-3">
         <input asp-for="Input.IsPaid" class="form-check-input" />
-        <label asp-for="Input.IsPaid" class="form-check-label">Paid category</label>
+        <label asp-for="Input.IsPaid" class="form-check-label">Платная категория</label>
     </div>
     <div class="mb-3">
-        <label asp-for="Input.Price" class="form-label"></label>
+        <label asp-for="Input.Price" class="form-label">Цена</label>
         <input asp-for="Input.Price" class="form-control" />
         <span asp-validation-for="Input.Price" class="text-danger"></span>
     </div>
-    <button type="submit" class="btn btn-primary">Save</button>
-
+    <button type="submit" class="btn btn-brand">Сохранить</button>
 </form>
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

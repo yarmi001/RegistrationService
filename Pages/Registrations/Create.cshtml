@@ -1,52 +1,65 @@
 @page
 @model Registration.Web.Pages.Registrations.CreateModel
 @{
-    ViewData["Title"] = "Register";
+    ViewData["Title"] = "Регистрация на мероприятие";
 }
-<h2>Register — @Model.Event!.Title</h2>
-<form method="post" class="col-md-6">
+<div class="page-hero">
+    <h1>Регистрация</h1>
+    <p class="lead">@Model.Event!.Title</p>
+</div>
+<div class="demo-banner mb-3">
+    Выберите категорию <strong>VIP</strong> (платная), чтобы пройти демо-оплату после отправки формы.
+</div>
+<form method="post" class="form-panel col-lg-7">
     <input type="hidden" asp-for="Input.EventId" />
     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
     <div class="mb-3">
-        <label asp-for="Input.CategoryId" class="form-label">Category</label>
+        <label asp-for="Input.CategoryId" class="form-label">Категория</label>
         <select asp-for="Input.CategoryId" class="form-select" asp-items="Model.CategoryOptions"></select>
         <span asp-validation-for="Input.CategoryId" class="text-danger"></span>
     </div>
-    <div class="mb-3">
-        <label asp-for="Input.FirstName" class="form-label"></label>
-        <input asp-for="Input.FirstName" class="form-control" />
-        <span asp-validation-for="Input.FirstName" class="text-danger"></span>
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="Input.FirstName" class="form-label">Имя</label>
+            <input asp-for="Input.FirstName" class="form-control" />
+            <span asp-validation-for="Input.FirstName" class="text-danger"></span>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="Input.LastName" class="form-label">Фамилия</label>
+            <input asp-for="Input.LastName" class="form-control" />
+            <span asp-validation-for="Input.LastName" class="text-danger"></span>
+        </div>
     </div>
     <div class="mb-3">
-        <label asp-for="Input.LastName" class="form-label"></label>
-        <input asp-for="Input.LastName" class="form-control" />
-        <span asp-validation-for="Input.LastName" class="text-danger"></span>
-    </div>
-    <div class="mb-3">
-        <label asp-for="Input.Email" class="form-label"></label>
+        <label asp-for="Input.Email" class="form-label">Email</label>
         <input asp-for="Input.Email" class="form-control" />
         <span asp-validation-for="Input.Email" class="text-danger"></span>
     </div>
     <div class="mb-3">
-        <label asp-for="Input.Phone" class="form-label"></label>
+        <label asp-for="Input.Phone" class="form-label">Телефон</label>
         <input asp-for="Input.Phone" class="form-control" />
         <span asp-validation-for="Input.Phone" class="text-danger"></span>
     </div>
     <div class="mb-3">
-        <label asp-for="Input.Organization" class="form-label"></label>
+        <label asp-for="Input.Organization" class="form-label">Организация</label>
         <input asp-for="Input.Organization" class="form-control" />
         <span asp-validation-for="Input.Organization" class="text-danger"></span>
     </div>
-    <div class="mb-3">
-        <label asp-for="Input.Source" class="form-label"></label>
-        <input asp-for="Input.Source" class="form-control" />
-    </div>
-    <div class="mb-3">
-        <label asp-for="Input.PreferredChannel" class="form-label">Notification channel</label>
-        <select asp-for="Input.PreferredChannel" class="form-select" asp-items="Html.GetEnumSelectList<NotificationChannel>()"></select>
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="Input.Source" class="form-label">Источник</label>
+            <input asp-for="Input.Source" class="form-control" />
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="Input.PreferredChannel" class="form-label">Канал уведомлений</label>
+            <select asp-for="Input.PreferredChannel" class="form-select">
+                <option value="Email">Email</option>
+                <option value="Sms">SMS</option>
+                <option value="Push">Push</option>
+            </select>
+        </div>
     </div>
     @foreach (var q in Model.Questions)
-
     {
         <div class="mb-3">
             <label class="form-label">@q.Text @(q.IsRequired ? "*" : "")</label>
@@ -54,8 +67,8 @@
             {
                 <select name="Answers[@q.Id]" class="form-select">
                     <option value="">—</option>
-                    <option value="true">Yes</option>
-                    <option value="false">No</option>
+                    <option value="true">Да</option>
+                    <option value="false">Нет</option>
                 </select>
             }
             else if (q.Type == QuestionType.Choice)
@@ -75,6 +88,6 @@
             <span class="text-danger">@Html.ValidationMessage($"Answers[{q.Id}]")</span>
         </div>
     }
-    <button type="submit" class="btn btn-primary">Submit</button>
+    <button type="submit" class="btn btn-brand">Отправить</button>
 </form>
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

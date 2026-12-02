@@ -32,13 +32,13 @@ public class PayModel(
         if (Payment is null) return NotFound();
         if (Payment.Status != PaymentStatus.Pending)
         {
-            TempData["Error"] = "Payment is not pending.";
+            TempData["Error"] = "Платёж уже обработан.";
             return RedirectToPage(new { id });
         }
 
         await payments.MarkPaidAsync(Payment);
         await registrations.ConfirmAfterPaymentAsync(Payment.Registration);
-        TempData["Message"] = "DEMO payment successful. Registration confirmed.";
+        TempData["Message"] = "Демо-оплата прошла успешно. Регистрация подтверждена.";
         return RedirectToPage("/Registrations/Details", new { id = Payment.RegistrationId });
     }
 
@@ -55,7 +55,8 @@ public class PayModel(
         await payments.RefundAsync(Payment);
         Payment.Registration.Status = RegistrationStatus.Cancelled;
         await db.SaveChangesAsync();
-        TempData["Message"] = "Payment refunded (demo).";
+        TempData["Message"] = "Платёж возвращён (демо).";
         return RedirectToPage(new { id });
     }
 }
+

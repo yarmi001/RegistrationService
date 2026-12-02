@@ -103,7 +103,7 @@ public class EditModel(RegistrationService registrations, EventService events) :
             return Page();
         }
 
-        TempData["Message"] = "Updated.";
+        TempData["Message"] = "Сохранено.";
         return RedirectToPage("Details", new { id = Input.Id });
     }
 

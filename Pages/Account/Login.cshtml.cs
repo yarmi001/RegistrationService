@@ -34,7 +34,7 @@ public class LoginModel(SignInManager<ApplicationUser> signInManager) : PageMode
         var result = await signInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, false);
         if (result.Succeeded) return LocalRedirect(ReturnUrl);
 
-        ModelState.AddModelError(string.Empty, "Invalid login attempt.");
+        ModelState.AddModelError(string.Empty, "Неверный email или пароль.");
         return Page();
     }
 }
