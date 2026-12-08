@@ -45,6 +45,15 @@ dotnet run
 
 Администратор: `admin@local` / `Admin123!`
 
+## Тесты (NUnit)
+
+Проект `Registration.Web.Tests` — unit-тесты сервисов (EF Core InMemory + Moq). Порог покрытия строк **70%** (coverlet; Pages / Migrations / Program / SeedData / ReminderWorker исключены).
+
+```bash
+dotnet test Registration.sln
+# отчёт: Registration.Web.Tests/coverage/coverage.cobertura.xml
+```
+
 ## Этап 1
 
 - CRUD мероприятий, категорий, доп. вопросов
